@@ -28,6 +28,16 @@ header .evsw .car{position:absolute;right:9px;top:50%;transform:translateY(-50%)
 .evcard{display:flex;gap:12px;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;background:#fff}.evcard.cur{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy);background:#f6f8fd}
 .evd{flex:0 0 52px;text-align:center;background:var(--dark);color:#fff;border-radius:10px;padding:5px 0;line-height:1.1}.evd b{display:block;font-size:22px}.evd small{display:block;font-size:10px;font-weight:700;letter-spacing:1px;color:#cfd8ea;text-transform:uppercase}
 .evi{flex:1;min-width:0}.evi b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.evi small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.cloudbtn{position:relative;padding:7px 10px}.cloudbtn i{position:absolute;top:3px;right:3px;width:9px;height:9px;border-radius:50%;border:1.5px solid var(--dark)}
+.cloudbtn.ok i{background:#7ddc5a}.cloudbtn.todo i{background:#ffb020}.cloudbtn.warn i{background:#ff4d4d}.cloudbtn.news i{background:#5ab4ff}.cloudbtn.ro i{background:#c9b6ff}
+.ownbar{display:flex;gap:8px 12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#eef2fb;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;margin:0 0 14px;font-size:14px}
+#app input:disabled,#app select:disabled,#app textarea:disabled{background:#f4f6fa;color:#555;cursor:not-allowed}
+.ownbar.mine{background:#f4fbdc;border-color:#b8dc3c}.ownbar.ro{background:#fff6e0;border-color:#ffcf66}.cloudbtn.busy i{background:#fff;animation:clp 1s infinite alternate}
+@keyframes clp{from{opacity:.2}to{opacity:1}}
+.clrow{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:6px;background:#fff}
+.cli{flex:1;min-width:0}.cli b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cli small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.clst{font-weight:700}.clst.ok{color:var(--ok)}.clst.up{color:#a86300}.clst.down{color:var(--navy)}.clst.warn{color:var(--red)}
+@media (max-width:480px){.clrow{flex-wrap:wrap}.clrow .eva{width:100%;justify-content:flex-start;padding-left:0}}
 .evs{font-weight:700;margin-right:6px}.evs.open{color:#4a7a00}.evs.live{color:var(--navy)}.evs.past{color:var(--muted)}
 .eva{display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 @media (max-width:480px){.evcard{flex-wrap:wrap}.eva{width:100%;justify-content:flex-start;padding-left:64px}}
@@ -293,6 +303,7 @@ label small{font-weight:600;text-transform:none;letter-spacing:0;color:var(--mut
     <img id="hdrLogo" alt="" style="display:none">
     <button class="evsw" id="evsw" onclick="openEvents()" title="I miei eventi"></button>
     <div class="sp"></div>
+    <button class="iconbtn cloudbtn" id="cloudBtn" onclick="cloudBtnClick()" style="display:none"></button>
     <button class="iconbtn" onclick="openHelp()">? Formati</button>
     <button class="iconbtn" onclick="openMenu()">☰</button>
   </header>
@@ -385,6 +396,7 @@ let S = load();
 function save(){
   DB.logo=S.logo||null; DB.roles=S.roles||{};
   DB.events[S.id]=Object.assign({},S,{logo:null,roles:null}); DB.current=S.id;
+  updCloudSoon(); cloudAutoSoon();
   try{ localStorage.setItem(LS2, JSON.stringify(DB)); }catch(e){ if(!save.warned){ save.warned=true; toast('Attenzione: il browser non permette di salvare i dati (usa Esporta dal menu ☰)'); } }
 }
 
@@ -970,7 +982,8 @@ function render(){
   const tabs=[['lancio','1 · Lancio'],['gioco','2 · Gioco'],['finale','3 · Finale'],['campionato','🏆 Campionato']];
   $('#tabs').innerHTML=tabs.map(([k,l])=>`<button class="${S.tab===k?'on':''}" onclick="go('${k}')">${l}</button>`).join('');
   $('#app').className = 'wide';
-  $('#app').innerHTML = S.tab==='lancio' ? viewLancio() : S.tab==='gioco' ? viewGioco() : S.tab==='campionato' ? viewCampionato() : viewFinale();
+  $('#app').innerHTML = ownBar() + (S.tab==='lancio' ? viewLancio() : S.tab==='gioco' ? viewGioco() : S.tab==='campionato' ? viewCampionato() : viewFinale());
+  if (cloudRO()&&S.tab!=='campionato') $('#app').querySelectorAll('input,select,textarea').forEach(e=>e.disabled=true);
   if (S.tab==='finale') drawPoster(); else if (S.tab==='campionato') drawChamp();
   renderTimer();
 }
@@ -1865,7 +1878,7 @@ function gsCode(){ return $('#gsCode').textContent.trim().replace('__CHIAVE__',g
 function openGoogle(){
   const g=gsConf();
   modal(`<h2>Collegamento Google</h2>
-  <p class="hint" style="color:var(--ink)">Serve una sola volta. Uno script nel tuo account Google crea i moduli di iscrizione e legge gli iscritti. Il tool non vede mai il tuo account: parla solo con lo script.</p>
+  <p class="hint" style="color:var(--ink)">Serve una sola volta. Uno script nel tuo account Google crea i moduli di iscrizione, legge gli iscritti e tiene l’archivio condiviso degli eventi. Il tool non vede mai il tuo account: parla solo con lo script.</p>
   <ol class="gsteps">
    <li>Apri <b>script.google.com</b> con l’account Google che usi per gli eventi e premi <b>Nuovo progetto</b>. In alto rinominalo “Gonetta iscrizioni”.</li>
    <li>Cancella il codice che c’è e incolla quello dello script: <button class="btn sm" onclick="copyText(gsCode())">📋 Copia codice script</button><br><small>Contiene già la tua chiave segreta. Poi salva (icona del dischetto).</small></li>
@@ -1916,6 +1929,376 @@ async function createForm(btn){
     toast('Modulo creato e link inserito ✅');
   }catch(err){ if(btn){ btn.disabled=false; btn.textContent='✨ Crea modulo Google'; } modal(`<h2>Modulo non creato</h2><p>${esc(err.message)}</p><button class="btn sec sm" onclick="openGoogle()">⚙️ Controlla il collegamento</button>`); }
 }
+/* ---------------- Archivio condiviso: eventi e campionati sul Google Drive dello script ---------------- */
+/* Ogni elemento (ev:id, ch:id, common:main) ha sul cloud un numero di versione. In DB.cloud questo dispositivo
+   ricorda, per ogni elemento, versione e "firma" del contenuto all'ultimo scambio: così sa se ci sono modifiche
+   da salvare, novità da scaricare o un conflitto (modificato sia qui sia sul cloud). */
+function CL(){ return DB.cloud||(DB.cloud={}); }
+const canon = v => Array.isArray(v) ? '['+v.map(canon).join(',')+']'
+  : v&&typeof v==='object' ? '{'+Object.keys(v).sort().filter(k=>v[k]!==undefined&&typeof v[k]!=='function').map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}'
+  : JSON.stringify(v===undefined?null:v);
+function strSig(s){ let h=5381,g=7; for(let i=0;i<s.length;i++){ const c=s.charCodeAt(i); h=((h<<5)+h+c)|0; g=(Math.imul(g,31)+c)|0; } return (h>>>0).toString(36)+(g>>>0).toString(36)+s.length.toString(36); }
+/* evento "pulito" da salvare: senza logo/lati (in comune), scheda aperta e timer */
+function evNorm(s){ const o=hydrate(s); ['logo','roles','tab','sub','timer'].forEach(k=>delete o[k]); return o; }
+const ckObj = k => { const [t,id]=k.split(':'); return t==='ev' ? (id===S.id?S:DB.events[id]) : t==='ch' ? CH()[id] : null; };
+const ckSig = (k,o) => strSig(canon(k.startsWith('ev:')?evNorm(o):o));
+const commonData = () => ({ roles:DB.roles||{}, logo:DB.logo||null });
+const commonSig = () => strSig(canon(commonData()));
+/* stato senza elenco del cloud: new = mai salvato, ahead = modifiche da salvare, synced = come all'ultimo scambio */
+function ckLocal(k){ const o=ckObj(k), c=CL()[k]; if(!o) return null; return !c?'new':ckSig(k,o)===c.sig?'synced':'ahead'; }
+/* stato rispetto all'elenco del cloud (R = voce dell'elenco, se c'è) */
+function ckState(k,R){
+  const o=ckObj(k), c=CL()[k];
+  if (!R) return o ? (c?'gone':'local') : null;
+  if (!o) return 'remote';
+  const L=ckSig(k,o);
+  if (R.meta&&R.meta.sig===L){ CL()[k]={ver:R.ver,sig:L}; return 'synced'; }
+  if (c&&R.ver===c.ver) return L===c.sig?'synced':'ahead';
+  return c&&L===c.sig ? 'behind' : 'clash';
+}
+function ckItem(k,force){
+  const o=ckObj(k), c=CL()[k], ev=k.startsWith('ev:'), data=ev?evNorm(o):o, sig=strSig(canon(data));
+  let meta={sig, name:o.nome||'', sponsor:o.sponsor||''};
+  if (ev){ const r=evRoster(o); meta={sig, name:o.event.nome||'', date:o.event.data||'', ora:o.event.ora||'', tipo:o.event.tipo, champ:o.champ?o.champ.id:'', tappa:o.champ?o.champ.tappa:null, n:r.tit, cap:r.cap, unit:r.unit, owner:ownerOf(o)?o.owner.by:''}; }
+  return { k, data, meta, base:c?c.ver:0, force:!!force };
+}
+/* elementi da inviare + i dati comuni se sono cambiati */
+function cloudItems(keys){
+  const it=keys.map(k=>ckItem(k));
+  if (commonSig()!==(CL()['common:main']||{}).sig) it.push({ k:'common:main', data:commonData(), meta:{sig:commonSig()} });
+  return it;
+}
+const cloudName = () => gsConf().name||'';
+function needName(force){
+  if (cloudName()&&!force) return true;
+  const n=(prompt('Come ti chiami? Il nome compare accanto agli eventi che salvi nell’archivio condiviso.', cloudName())||'').trim();
+  if (!n) return !!cloudName();
+  gsConf().name=n.slice(0,30); gsSave(); return true;
+}
+/* scrittura: POST allo script (i dati di un evento sono troppi per un indirizzo) */
+async function gsPost(body){
+  const g=gsConf(); if(!g.url) throw new Error('Collegamento Google non configurato');
+  let r, d;
+  try{ r=await fetch(g.url,{ method:'POST', redirect:'follow', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(Object.assign({key:g.key},body)) }); }
+  catch(e){ throw Object.assign(new Error('Non riesco a salvare sullo script Google. Controlla la connessione; se è la prima volta, probabilmente lo script va aggiornato.'),{upd:true}); }
+  try{ d=await r.json(); }catch(e){ throw Object.assign(new Error('Lo script Google ha risposto in modo inatteso: probabilmente va aggiornato.'),{upd:true}); }
+  if (!d.ok) throw Object.assign(new Error(d.error||'Errore sconosciuto'),{upd:d.error==='Azione sconosciuta'});
+  return d;
+}
+async function gsGet(params){
+  try{ return await gsCall(params); }
+  catch(err){ if(err.message==='Azione sconosciuta') err.upd=true; throw err; }
+}
+async function cloudPut(items){
+  const clash=[];
+  for (let i=0;i<items.length;i+=8){           // a gruppi, per non mandare file enormi in un colpo solo
+    const part=items.slice(i,i+8), d=await gsPost({ action:'dbPut', by:cloudName(), items:part });
+    part.forEach(it=>{ const r=d.items[it.k]; if(!r) return;
+      if (r.ok){ CL()[it.k]={ ver:r.ver, sig:it.meta.sig }; delete CLA.clash[it.k]; }
+      else if (r.conflict){ const c=Object.assign({k:it.k},r); CLA.clash[it.k]=c; clash.push(c); } });
+    save();
+  }
+  return clash;
+}
+async function cloudFetch(keys){
+  for (let i=0;i<keys.length;i+=20){
+    const d=await gsGet({ action:'dbGet', keys:keys.slice(i,i+20).join(',') });
+    Object.keys(d.items).forEach(k=>cloudApply(k,d.items[k]));
+  }
+  save();
+}
+function cloudApply(k,r){
+  const [t,id]=k.split(':'), x=r.data;
+  delete CLA.clash[k];
+  if (t==='ev'){
+    const ev=Object.assign(evNorm(x), id===S.id?{tab:S.tab,sub:S.sub,timer:S.timer}:{}, {logo:null,roles:null});
+    DB.events[id]=ev;
+    if (id===S.id) S=hydrate(ev);
+    CL()[k]={ ver:r.ver, sig:ckSig(k,ev) };
+  } else if (t==='ch'){
+    CH()[id]=x; CL()[k]={ ver:r.ver, sig:ckSig(k,x) };
+  } else if (t==='common'){
+    const cs=strSig(canon({ roles:x.roles||{}, logo:x.logo||null }));
+    DB.roles=Object.assign({}, x.roles||{}, DB.roles||{}); S.roles=DB.roles;
+    if (x.logo&&!DB.logo){ DB.logo=S.logo=x.logo; applyLogo(); }
+    CL()[k]={ ver:r.ver, sig:cs };
+  }
+}
+const fmtAt = at => { const d=new Date(at); return isNaN(d)?'':d.toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}); };
+const ckName = (k,R) => { const o=ckObj(k), m=(R&&R.meta)||{}; return k.startsWith('ev:') ? ((o?o.event.nome:m.name)||'Evento senza nome') : ((o?o.nome:m.name)||'Campionato'); };
+function cloudErr(err, title){
+  modal(`<h2>${esc(title||'Archivio condiviso')}</h2><p>${esc(err.message)}</p>${err.upd?'<button class="btn sec sm" onclick="cloudHelp()">🛠️ Come aggiornare lo script</button>':''}`);
+}
+function cloudHelp(){
+  modal(`<h2>Aggiornare lo script Google</h2>
+  <p class="hint" style="color:var(--ink)">Va fatto <b>una volta sola</b>, da chi possiede lo script (l’account Google su cui è stato creato). Gli altri non devono fare nulla: link e chiave restano gli stessi.</p>
+  <ol class="gsteps">
+   <li>Copia il codice aggiornato: <button class="btn sm" onclick="copyText(gsCode())">📋 Copia codice script</button></li>
+   <li>Su <b>script.google.com</b> apri il progetto “Gonetta iscrizioni”, cancella tutto il codice, incolla quello nuovo e salva (icona del dischetto).</li>
+   <li>Nella barra in alto scegli la funzione <b>autorizza</b> e premi <b>Esegui</b>. Google chiede il permesso di usare il tuo Drive: <b>Avanzate → Vai a Gonetta iscrizioni → Consenti</b>, come la prima volta. Nel Drive compare la cartella “Gonetta DB (archivio eventi)”.</li>
+   <li><b>Esegui il deployment → Gestisci deployment</b> → matita ✏️ → Versione: <b>Nuova versione</b> → <b>Esegui il deployment</b>. L’URL non cambia.</li>
+  </ol>`);
+}
+/* pulsante ☁️ nell'intestazione: salva l'evento aperto */
+var cloudBusyF=false, cloudBtnT;
+/* stato dell'evento aperto, per il pulsante ☁️ */
+function cloudCur(){
+  const k='ev:'+S.id, st=ckLocal(k);
+  if (cloudBusyF||CLA.busy) return ['busy','Salvataggio in corso…'];
+  if (cloudRO()) return ['ro','Sola lettura: lo gestisce '+(S.owner.by||'un collega')+'. Si aggiorna da solo'];
+  if (CLA.clash[k]) return ['warn','Modificato anche da '+(CLA.clash[k].by||'un altro')+': tocca per scegliere quale versione tenere'];
+  if (st==='new') return ['todo','Non è ancora nell’archivio condiviso: tocca per salvarlo e condividerlo'];
+  if (st==='ahead') return ['todo', CLA.err ? 'Non salvato ('+CLA.err+'): riprovo da solo, oppure tocca per riprovare ora' : cloudAutoOn()?'Modifiche in salvataggio…':'Modifiche da salvare: tocca per salvare'];
+  if (CLA.news) return ['news',CLA.news+(CLA.news===1?' novità':' novità')+' nell’archivio: tocca per vederle'];
+  return ['ok','Salvato nell’archivio condiviso · tocca per aprire l’archivio'];
+}
+function updCloudBtn(){
+  const b=$('#cloudBtn'); if(!b) return;
+  if (!gsReady()){ b.style.display='none'; return; }
+  const [cls,tip]=cloudCur();
+  b.style.display=''; b.className='iconbtn cloudbtn '+cls; b.title=tip;
+  b.innerHTML='☁️<i></i>';
+}
+function cloudBtnClick(){
+  const k='ev:'+S.id, [cls]=cloudCur();
+  if (cls==='busy') return toast('Salvataggio in corso…');
+  if (cls==='ro') return roToast();
+  if (cls==='warn') return cloudConflict(CLA.clash[k]);
+  if (cls==='ok'||cls==='news') return openCloud();
+  cloudSaveCurrent();
+}
+function updCloudSoon(){ clearTimeout(cloudBtnT); cloudBtnT=setTimeout(updCloudBtn,400); }
+async function cloudSaveCurrent(){
+  if (!gsReady()) return openGoogle();
+  if (cloudRO()) return roToast();
+  if (cloudBusyF || !needName()) return;
+  save();
+  const keys=['ev:'+S.id], C=champOf(S);
+  if (C && ckLocal('ch:'+C.id)!=='synced') keys.push('ch:'+C.id);
+  cloudBusyF=true; updCloudBtn();
+  try{
+    const clash=await cloudPut(cloudItems(keys));
+    CLA.err='';
+    if (clash.length) cloudConflict(clash[0],clash.slice(1)); else toast('Salvato nell’archivio condiviso ☁️');
+  }catch(err){ cloudErr(err,'Salvataggio non riuscito'); }
+  cloudBusyF=false; updCloudBtn(); if($('#cloudList')) openCloud();
+}
+/* ---- salvataggio automatico ----
+   Gli eventi già nell'archivio si salvano da soli pochi secondi dopo ogni modifica (anche quelli non aperti).
+   Senza connessione le modifiche restano qui e partono appena la rete torna. Un evento in conflitto
+   non si salva più da solo finché non si sceglie quale versione tenere. */
+var CLA={ t:null, busy:false, again:false, err:'', clash:{}, news:0 };
+const cloudAutoOn = () => gsReady() && gsConf().auto!==false;
+function cloudAutoSoon(){ if(!CLA||!cloudAutoOn()) return; clearTimeout(CLA.t); CLA.t=setTimeout(cloudAuto,4000); }
+function cloudAutoKeys(){
+  return Object.keys(CL()).filter(k=>/^(ev|ch):/.test(k) && !CLA.clash[k] && !(k.startsWith('ev:')&&cloudRO(ckObj(k))) && ckLocal(k)==='ahead');
+}
+async function cloudAuto(){
+  if (!cloudAutoOn()||!cloudName()) return;
+  if (CLA.busy||cloudBusyF){ CLA.again=true; return; }
+  const keys=cloudAutoKeys();
+  if (!keys.length){ CLA.err=''; updCloudBtn(); return; }
+  if (navigator.onLine===false){ CLA.err='nessuna connessione'; updCloudBtn(); return; }
+  CLA.busy=true; updCloudBtn();
+  try{
+    const before=Object.keys(CLA.clash).length, clash=await cloudPut(cloudItems(keys));
+    CLA.err='';
+    if (clash.length&&Object.keys(CLA.clash).length>before) toast('⚠️ “'+ckName(clash[0].k,clash[0])+'” è stato modificato anche da '+(clash[0].by||'un altro')+': tocca ☁️ per scegliere');
+  }catch(err){ CLA.err=navigator.onLine===false?'nessuna connessione':'errore di collegamento'; }
+  CLA.busy=false; updCloudBtn();
+  if ($('#cloudList')&&!CLA.err) openCloud();
+  if (CLA.again){ CLA.again=false; cloudAutoSoon(); }
+}
+setInterval(()=>{ if(CLA.err) cloudAuto(); },30000);
+window.addEventListener('online',()=>{ if(CLA.err) cloudAuto(); });
+/* novità dall'archivio: all'apertura e quando si torna sull'app. L'evento aperto, se è cambiato solo
+   nell'archivio, si aggiorna da solo (mai mentre si sta scrivendo in un campo o c'è una finestra aperta). */
+async function cloudPeek(){
+  if (!gsReady()||document.hidden||CLA.busy||cloudBusyF) return;
+  let d; try{ d=await gsGet({ action:'dbList' }); }catch(e){ return; }
+  CL_LIST={}; d.items.forEach(x=>CL_LIST[x.k]=x);
+  const k='ev:'+S.id, R=CL_LIST[k], st=R?ckState(k,R):null;
+  const typing=document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName), busyUI=typing||$('#modal').innerHTML;
+  if (R) await cloudFollow(k,R,st,busyUI,true);
+  const t=todayISO();
+  CLA.news=Object.keys(CL_LIST).filter(x=>{ if(!x.startsWith('ev:')) return false; const s=ckState(x,CL_LIST[x]);
+    return s==='behind' || (s==='remote'&&((CL_LIST[x].meta||{}).date||'')>=t); }).length;
+  save(); updCloudBtn();
+}
+setTimeout(cloudPeek,1500);
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) cloudPeek(); else if(cloudAutoKeys().length) cloudAuto(); });
+/* ---- chi gestisce l'evento ----
+   Chi gestisce la serata "prende in gestione" l'evento (S.owner = {by, dev, at}, salvato nell'archivio come il resto).
+   Sugli altri dispositivi l'evento è in sola lettura e si aggiorna da solo ogni 20 secondi: una diretta. */
+function cloudDev(){ const g=gsConf(); if(!g.dev){ g.dev=genKey().slice(0,10); gsSave(); } return g.dev; }
+const isShared = s => !!(s && gsReady() && CL()['ev:'+s.id]);
+const ownerOf = s => s && s.owner && s.owner.dev ? s.owner : null;
+const isMine = o => !!o && o.dev===cloudDev();
+function cloudRO(s){ s=s||S; const o=ownerOf(s); return isShared(s) && !!o && !isMine(o); }
+function roToast(){ toast('Sola lettura: lo gestisce '+((S.owner||{}).by||'un collega')+'. Per modificare tocca “Prendo io la gestione”.'); }
+/* mentre prendo o rilascio la gestione il pulsante resta bloccato (niente doppi clic) */
+var OWN_BUSY='';
+const ownBtn = (cls,fn,label) => OWN_BUSY ? `<button class="btn ${cls}" disabled>⏳ ${OWN_BUSY}</button>` : `<button class="btn ${cls}" onclick="${fn}()">${label}</button>`;
+function ownBar(){
+  if (!isShared(S) || S.tab==='campionato') return '';
+  const o=ownerOf(S);
+  if (!o) return `<div class="ownbar"><span>👥 Evento condiviso: nessuno lo ha in gestione.</span>${ownBtn('sm','cloudTake','✋ Prendo in gestione')}</div>`;
+  if (isMine(o)) return `<div class="ownbar mine"><span>✋ <b>Lo gestisci tu</b>: gli altri lo vedono in diretta, in sola lettura.</span>${ownBtn('ghost sm','cloudRelease','Rilascia')}</div>`;
+  return `<div class="ownbar ro"><span>👁 <b>Sola lettura</b> · lo gestisce <b>${esc(o.by||'un collega')}</b>${o.by&&o.by===cloudName()?' da un altro dispositivo':''}. Si aggiorna da solo${CLA.live?' · controllato alle '+CLA.live:''}.</span>${ownBtn('sm','cloudTake','✋ Prendo io la gestione')}</div>`;
+}
+function ownBusy(txt){ OWN_BUSY=txt; cloudBusyF=!!txt; updOwnBar(); updCloudBtn(); }
+const updOwnBar = () => { const b=$('#app .ownbar'); if(b) b.outerHTML=ownBar(); };
+async function cloudTake(){
+  if (OWN_BUSY||cloudBusyF) return;
+  if (!gsReady()||!needName()) return;
+  const k='ev:'+S.id, o=ownerOf(S), ro=cloudRO(), prev=S.owner||null;
+  if (ro && o.by!==cloudName() && !confirm(`${o.by||'Un collega'} sta gestendo questo evento. Se prendi tu la gestione, passa in sola lettura e le sue modifiche non ancora salvate si perdono.\nContinuare?`)) return;
+  const local=!ro && ckLocal(k)==='ahead';
+  const claim=()=>{ S.owner={ by:cloudName(), dev:cloudDev(), at:new Date().toISOString() }; save(); return cloudPut(cloudItems([k])); };
+  ownBusy('Prendo la gestione…');
+  try{
+    if (ro) await cloudFetch([k]);                         // si parte dall'ultima versione dell'archivio
+    let clash=await claim();
+    if (clash.length){
+      if (local){ S.owner=prev; save(); ownBusy(''); render(); return cloudConflict(clash[0]); }   // prima scegli quale versione tenere
+      await cloudFetch([k]); clash=await claim();
+      if (clash.length) throw new Error('Qualcuno sta salvando proprio ora: riprova tra qualche secondo.');
+    }
+    toast('Ora lo gestisci tu ✋');
+  }catch(err){ if(!ro){ S.owner=prev; save(); } cloudErr(err,'Non riesco a prendere la gestione'); }
+  ownBusy(''); render();
+}
+async function cloudRelease(){
+  if (OWN_BUSY||cloudBusyF) return;
+  ownBusy('Rilascio…');
+  const k='ev:'+S.id, prev=S.owner; S.owner=null; save();
+  try{ const c=await cloudPut(cloudItems([k])); if(c.length){ S.owner=prev; save(); ownBusy(''); render(); return cloudConflict(c[0]); } toast('Gestione rilasciata'); }
+  catch(err){ S.owner=prev; save(); cloudErr(err); }
+  ownBusy(''); render();
+}
+/* segue l'archivio per l'evento aperto: in sola lettura sempre, altrimenti solo se qui non ci sono modifiche */
+async function cloudFollow(k,R,st,busyUI,peek){
+  const c=CL()[k]; if(!c||R.ver===c.ver) return;
+  const ro=cloudRO(), wasMine=isMine(ownerOf(S));
+  if (st==='clash'&&!ro){ CLA.clash[k]=Object.assign({k},R); return; }
+  if (!(ro||st==='behind') || busyUI) return;
+  try{ await cloudFetch(cloudDownKeys([k])); }catch(e){ return; }
+  render();
+  const o=ownerOf(S);
+  if (wasMine&&o&&!isMine(o)) modal(`<h2>👁 Ora lo gestisce ${esc(o.by||'un collega')}</h2><p>Ha preso la gestione di questo evento: da qui lo vedi in diretta, in sola lettura. Se ti serve, puoi riprenderla con “Prendo io la gestione”.</p>`);
+  else if (!ro||peek) toast('Evento aggiornato con le modifiche di '+(R.by||'un collega'));
+}
+/* diretta: ogni 20 s in sola lettura, ogni minuto negli altri eventi condivisi */
+async function cloudLive(){
+  if (!gsReady()||document.hidden||CLA.busy||cloudBusyF) return;
+  const k='ev:'+S.id; let d; try{ d=await gsGet({ action:'dbList' }); }catch(e){ return; }
+  CL_LIST={}; d.items.forEach(x=>CL_LIST[x.k]=x);
+  CLA.live=new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const R=CL_LIST[k];
+  if (R){ const typing=document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+    await cloudFollow(k,R,ckState(k,R),typing||!!$('#modal').innerHTML,false); }
+  updOwnBar(); updCloudBtn();
+}
+setInterval(()=>{ if(document.hidden||!isShared(S)) return; CLA.tick=(CLA.tick||0)+1; if(cloudRO()||CLA.tick%3===0) cloudLive(); },20000);
+/* in sola lettura i comandi che modificano l'evento non partono */
+const RO_OK=/^(copyText|shareText|sharePoster|shareChamp|downloadPoster|downloadChamp|openWhatsApp|go|sub|jumpT|toggleT|openHelp|openMenu|openEvents|openCloud|cloudBtnClick|cloudTake|closeModal|champPlayer|openChamp|setStyle|setFmt|startTimer|pauseTimer|stopTimer|addTimer|exportJSON|switchEvent|S\.tab|DB\.champSel)\b/;
+document.addEventListener('click',ev=>{
+  if (S.tab==='campionato'||!cloudRO()) return;
+  const el=ev.target.closest('[onclick]'); if(!el||!el.closest('#app')) return;
+  if (RO_OK.test(el.getAttribute('onclick').trim())) return;
+  ev.preventDefault(); ev.stopImmediatePropagation(); roToast();
+},true);
+function setCloudAuto(on){ gsConf().auto=!!on; gsSave(); if(on) cloudAuto(); updCloudBtn(); renderCloud(); }
+/* conflitto: modificato sia qui sia sul cloud */
+let CL_REST=[];
+function cloudConflict(r,rest){
+  CL_REST=rest||[];
+  modal(`<h2>⚠️ Due versioni diverse</h2>
+   <p><b>${esc(ckName(r.k,r))}</b> è stato salvato nell’archivio${r.by?` da <b>${esc(r.by)}</b>`:''}${r.at?` (${esc(fmtAt(r.at))})`:''}, ma anche su questo dispositivo ci sono modifiche non salvate.</p>
+   <p>Quale versione tengo?</p>
+   <div class="row"><button class="btn" onclick="cloudResolve('${r.k}','cloud')">⬇️ Quella dell’archivio</button><button class="btn sec" onclick="cloudResolve('${r.k}','mine')">⬆️ La mia (sovrascrivo)</button></div>
+   <p class="hint">Quella scartata si perde. Se hai dubbi, prima di scegliere fai “⬇️ Questo evento” dal menu ☰ (Esporta): la tua versione resta in un file.</p>`);
+}
+async function cloudResolve(k,how){
+  closeModal();
+  try{
+    if (how==='mine'){ if(!needName()) return; await cloudPut([ckItem(k,true)]); toast('Salvato nell’archivio condiviso ☁️'); }
+    else { await cloudFetch([k]); toast('Scaricata la versione dell’archivio'); }
+  }catch(err){ return cloudErr(err); }
+  render();
+  if (CL_REST.length){ const r=CL_REST.shift(); cloudConflict(r,CL_REST); }
+}
+/* finestra dell'archivio */
+let CL_ROWS=[], CL_LIST={};
+const CL_ST = { synced:['ok','✅ Aggiornato'], ahead:['up','⬆️ Modifiche da salvare'], local:['up','📱 Solo su questo dispositivo'],
+  gone:['up','🗑 Tolto dall’archivio'], remote:['down','⬇️ Solo nell’archivio'], behind:['down','⬇️ Novità da scaricare'], clash:['warn','⚠️ Modificato sia qui sia nell’archivio'] };
+async function openCloud(){
+  if (!gsReady()) return openGoogle();
+  if (!$('#cloudList')) modal(`<h2>☁️ Archivio condiviso</h2><div id="cloudList"><p class="hint">Leggo l’archivio…</p></div>`);
+  let d; try{ d=await gsGet({ action:'dbList' }); }catch(err){ return cloudErr(err); }
+  CL_LIST={}; d.items.forEach(x=>CL_LIST[x.k]=x);
+  const keys=new Set([...Object.keys(CL_LIST), ...Object.keys(DB.events).map(id=>'ev:'+id), ...Object.keys(CH()).map(id=>'ch:'+id)]);
+  keys.delete('common:main');
+  // un evento appena creato e mai compilato non va nell'archivio
+  const blank=k=>{ const o=k.startsWith('ev:')&&ckObj(k); return !!o&&!o.event.nome&&!(o.playersText||'').trim()&&!(o.matches||[]).length; };
+  CL_ROWS=[...keys].map(k=>({ k, R:CL_LIST[k], st:ckState(k,CL_LIST[k]) })).filter(x=>x.st&&!(x.st==='local'&&blank(x.k)));
+  CL_ROWS.forEach(x=>{ if(x.st==='clash') CLA.clash[x.k]=Object.assign({k:x.k},x.R); else delete CLA.clash[x.k]; });
+  CLA.news=0; save(); renderCloud(); updCloudBtn();
+}
+function cloudRow(x){
+  const ev=x.k.startsWith('ev:'), o=ckObj(x.k), m=(x.R&&x.R.meta)||{}, [cls,lab]=CL_ST[x.st];
+  const date=ev?(o?o.event.data:m.date):'', id=x.k.split(':')[1];
+  const info = ev ? [date?fmtDateShort(date):'', o?(FORMATS[o.event.tipo]||{}).label:(FORMATS[m.tipo]||{}).label].filter(Boolean).join(' · ') : (o?o.sponsor:m.sponsor)||'';
+  const btn = ['remote','behind'].includes(x.st) ? `<button class="btn sm" onclick="cloudDo('${x.k}','down')">⬇️ Scarica</button>`
+    : ['ahead','local','gone'].includes(x.st) ? `<button class="btn sm" onclick="cloudDo('${x.k}','up')">⬆️ Salva</button>`
+    : x.st==='clash' ? `<button class="btn sm" onclick="cloudConflict(CL_LIST['${x.k}'])">⚠️ Scegli</button>` : '';
+  const open = ev&&o&&id!==S.id ? `<button class="btn ghost sm" onclick="switchEvent('${id}')">Apri</button>` : ev&&id===S.id ? '<span class="pill ok">Aperto</span>' : '';
+  return `<div class="clrow"><div class="cli"><b>${ev?'':'🏆 '}${esc(ckName(x.k,x.R))}</b>
+     <small>${esc(info)}${m.owner?' · ✋ '+esc(m.owner):''}</small>
+     <small><span class="clst ${cls}">${lab}</span>${x.R?` ${x.st==='behind'||x.st==='remote'||x.st==='clash'?'salvato':'·'} ${x.R.by?'da '+esc(x.R.by)+' ':''}${esc(fmtAt(x.R.at))}`:''}</small></div>
+    <div class="eva">${btn}${open}${x.R?`<button class="btn ghost sm" title="Togli dall’archivio" onclick="cloudDel('${x.k}')">🗑</button>`:''}</div></div>`;
+}
+function renderCloud(){
+  const box=$('#cloudList'); if(!box) return;
+  const dOf=x=>{ const o=ckObj(x.k); return (o?o.event.data:((x.R||{}).meta||{}).date)||''; };
+  const evs=CL_ROWS.filter(x=>x.k.startsWith('ev:')).sort((a,b)=>dOf(b).localeCompare(dOf(a))), chs=CL_ROWS.filter(x=>x.k.startsWith('ch:'));
+  const nUp=CL_ROWS.filter(x=>['ahead','local','gone'].includes(x.st)).length, nDown=CL_ROWS.filter(x=>['remote','behind'].includes(x.st)).length, nClash=CL_ROWS.filter(x=>x.st==='clash').length;
+  box.innerHTML=`<p class="hint" style="color:var(--ink)">Eventi e campionati salvati nel Google Drive dello script: tutto il team li apre da qualsiasi dispositivo. Ti firmi come <b>${esc(cloudName()||'—')}</b> <a href="#" onclick="needName(true);renderCloud();return false">cambia</a>.</p>
+   <div class="row" style="margin:8px 0 12px">
+    <button class="btn sm" ${nDown?'':'disabled'} onclick="cloudAll('down')">⬇️ Scarica le novità${nDown?` (${nDown})`:''}</button>
+    <button class="btn sec sm" ${nUp?'':'disabled'} onclick="cloudAll('up')">⬆️ Salva tutto${nUp?` (${nUp})`:''}</button>
+    <button class="btn ghost sm" onclick="openCloud()">🔄</button></div>
+   ${nClash?`<div class="note warn">⚠️ ${nClash} element${nClash===1?'o è stato modificato':'i sono stati modificati'} sia qui sia nell’archivio: premi “Scegli” per decidere quale versione tenere.</div>`:''}
+   ${evs.length?`<div class="evsec">Eventi</div>${evs.map(cloudRow).join('')}`:'<p class="hint">Nessun evento.</p>'}
+   ${chs.length?`<div class="evsec">Campionati</div>${chs.map(cloudRow).join('')}`:''}
+   <label class="chk" style="margin-top:10px;padding-top:0;align-items:flex-start;gap:8px;font-weight:400"><input type="checkbox" style="margin-top:3px" ${cloudAutoOn()?'checked':''} onchange="setCloudAuto(this.checked)"> <span><b>Salvataggio automatico</b> su questo dispositivo: gli eventi già nell’archivio si salvano da soli dopo ogni modifica; senza rete, appena torna.</span></label>
+   <p class="hint">La prima volta un evento si condivide con ☁️ in alto (o “Salva”). Il pallino di ☁️ dice lo stato: 🟢 salvato, 🟠 da salvare, 🔴 da scegliere, 🔵 novità dai colleghi. Chi gestisce la serata tocca <b>✋ Prendo in gestione</b> in cima all’evento: gli altri lo vedono in diretta, in sola lettura. Senza gestore, se due persone modificano lo stesso evento, chi salva per secondo sceglie quale versione tenere.</p>`;
+}
+async function cloudDo(k,dir){
+  try{
+    if (dir==='up'){ if(!needName()) return; const clash=await cloudPut(cloudItems([k])); if(clash.length) return cloudConflict(clash[0],clash.slice(1)); toast('Salvato nell’archivio ☁️'); }
+    else { await cloudFetch(cloudDownKeys([k])); toast('Scaricato ✅'); }
+  }catch(err){ return cloudErr(err); }
+  render(); openCloud();
+}
+/* scaricando, prende anche i dati comuni (lati, logo) se nell'archivio sono più nuovi */
+function cloudDownKeys(keys){ const R=CL_LIST['common:main']; return R&&(CL()['common:main']||{}).ver!==R.ver ? keys.concat('common:main') : keys; }
+async function cloudAll(dir){
+  const ks=CL_ROWS.filter(x=>dir==='up'?['ahead','local','gone'].includes(x.st):['remote','behind'].includes(x.st)).map(x=>x.k);
+  if (!ks.length) return;
+  const box=$('#cloudList'); if(box) box.innerHTML=`<p class="hint">${dir==='up'?'Salvo':'Scarico'} ${ks.length} element${ks.length===1?'o':'i'}…</p>`;
+  try{
+    if (dir==='up'){ if(!needName()) return renderCloud(); const clash=await cloudPut(cloudItems(ks)); toast(`Salvati: ${ks.length-clash.length}`+(clash.length?` · ${clash.length} da scegliere`:'')); }
+    else { await cloudFetch(cloudDownKeys(ks)); toast(`Scaricati: ${ks.length}`); }
+  }catch(err){ return cloudErr(err); }
+  render(); openCloud();
+}
+async function cloudDel(k){
+  if (!confirm(`Togliere “${ckName(k,CL_LIST[k])}” dall’archivio condiviso?\nIl file va nel cestino del Google Drive dello script. Chi l’ha già scaricato lo tiene sul suo dispositivo.`)) return;
+  try{ await gsPost({ action:'dbDel', k }); }catch(err){ return cloudErr(err); }
+  delete CL()[k]; save(); toast('Tolto dall’archivio'); openCloud();
+}
+
 /* ---- doppioni ---- */
 /* chiave di confronto: senza maiuscole, accenti, apostrofi e indipendente dall'ordine nome/cognome */
 const normName = s => String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/['’`]/g,'').replace(/[^a-z]+/g,' ').trim().split(' ').filter(Boolean).sort().join(' ');
@@ -1979,6 +2362,9 @@ function openMenu(){
   <div class="card" style="box-shadow:none;border:1.5px solid var(--line)"><h3>Collegamento Google</h3>
    <p class="hint">${gsReady()?'✅ Collegato: puoi creare i moduli di iscrizione e importare gli iscritti.':'Per creare il modulo di iscrizione e importare gli iscritti con un clic.'}</p>
    <div class="row"><button class="btn sec sm" onclick="openGoogle()">⚙️ ${gsReady()?'Gestisci collegamento':'Collega Google'}</button></div></div>
+  <div class="card" style="box-shadow:none;border:1.5px solid var(--line)"><h3>☁️ Archivio condiviso</h3>
+   <p class="hint">Eventi e campionati salvati nel Google Drive dello script: il team li apre da PC e telefono senza passarsi i file.${gsReady()?'':' Serve il collegamento Google.'}</p>
+   <div class="row"><button class="btn sm" onclick="openCloud()">☁️ Apri archivio</button>${gsReady()?'<button class="btn sec sm" onclick="closeModal();cloudSaveCurrent()">⬆️ Salva questo evento</button><button class="btn ghost sm" onclick="cloudHelp()">🛠️ Aggiorna script</button>':''}</div></div>
   <div class="card" style="box-shadow:none;border:1.5px solid var(--line)"><h3>Eventi</h3>
    <div class="row"><button class="btn sm" onclick="openEvents()">📅 I miei eventi (${Object.keys(DB.events).length})</button><button class="btn ghost sm" onclick="newEvent()">＋ Nuovo evento</button></div></div>
   <div class="card" style="box-shadow:none;border:1.5px solid var(--line)"><h3>Esporta e importa</h3>
@@ -2315,20 +2701,21 @@ function evCard(s){
     <div class="evd"><small>${esc(wd)}</small><b>${day}</b><small>${esc(mon)}</small></div>
     <div class="evi"><b>${esc(s.event.nome||'Evento senza nome')}</b>
       <small>${champOf(s)?'🏆 '+esc(champLabel(s))+' · ':''}${esc(f.label)} · ${esc(s.event.ora||'')}</small>
-      <small><span class="evs ${sk}">${sl}</span> 👥 ${r.tit}/${r.cap} ${r.unit}${r.ris?` · ${r.ris} riserv${r.ris===1?'a':'e'}`:''}</small></div>
+      <small><span class="evs ${sk}">${sl}</span> 👥 ${r.tit}/${r.cap} ${r.unit}${r.ris?` · ${r.ris} riserv${r.ris===1?'a':'e'}`:''}${cloudMark(s)}</small></div>
     <div class="eva">${cur?'<span class="pill ok">Aperto</span>':`<button class="btn sm" onclick="switchEvent('${s.id}')">Apri</button>`}
       <button class="btn ghost sm" title="Duplica (stessa serata, settimana dopo)" onclick="duplicateEvent('${s.id}')">⧉</button>
       <button class="btn ghost sm" title="Elimina" onclick="deleteEvent('${s.id}')">🗑</button></div>
   </div>`;
 }
+const cloudMark = s => { if(!gsReady()||!CL()['ev:'+s.id]) return ''; const o=ownerOf(s), who=o?' · ✋ '+esc(isMine(o)?'tu':o.by||'collega'):''; return (ckLocal('ev:'+s.id)==='synced'||cloudRO(s)?' · ☁️':' · ☁️ <b style="color:#a86300">da salvare</b>')+who; };
 function openEvents(){
   const {up,past}=evList();
   modal(`<div class="evhead"><h2>I miei eventi</h2><button class="btn sm" onclick="newEvent()">＋ Nuovo evento</button></div>
    ${up.length?`<div class="evsec">Prossimi e in corso</div>${up.map(evCard).join('')}`:'<p class="hint">Nessun evento in programma.</p>'}
    ${past.length?`<div class="evsec">Conclusi</div>${past.map(evCard).join('')}`:''}
-   <div class="row" style="margin-top:14px"><button class="btn sm" onclick="closeModal();go('campionato')">🏆 Campionati</button><button class="btn sec sm" onclick="exportAll()">⬇️ Esporta tutti (backup)</button>
+   <div class="row" style="margin-top:14px"><button class="btn sm" onclick="openCloud()">☁️ Archivio condiviso</button><button class="btn sm" onclick="closeModal();go('campionato')">🏆 Campionati</button><button class="btn sec sm" onclick="exportAll()">⬇️ Esporta tutti (backup)</button>
    <label class="btn ghost sm" style="text-transform:none;letter-spacing:0;font-size:13px;margin:0">⬆️ Importa<input type="file" accept=".json,application/json" onchange="importJSON(this)" style="display:none"></label></div>
-   <p class="hint">⧉ duplica l’evento alla stessa ora della settimana dopo, senza iscritti né risultati. Gli eventi sono salvati in questo browser: con “Esporta tutti” fai un backup o li passi a un altro organizzatore.</p>`);
+   <p class="hint">⧉ duplica l’evento alla stessa ora della settimana dopo, senza iscritti né risultati. Gli eventi sono salvati in questo browser: con ☁️ “Archivio condiviso” li condividi con il team, con “Esporta tutti” fai un backup su file.</p>`);
 }
 function switchEvent(id){
   if (!DB.events[id]) return;
@@ -2354,8 +2741,8 @@ function duplicateEvent(id){
 }
 function deleteEvent(id){
   const s=id===S.id?S:DB.events[id]; if(!s) return;
-  if (!confirm(`Eliminare l’evento “${s.event.nome||'senza nome'}” del ${fmtDateShort(s.event.data)}? Iscritti e risultati andranno persi (non si può annullare).`)) return;
-  delete DB.events[id];
+  if (!confirm(`Eliminare l’evento “${s.event.nome||'senza nome'}” del ${fmtDateShort(s.event.data)}? ${CL()['ev:'+id]?'Lo tolgo solo da questo dispositivo: nell’archivio condiviso resta.':'Iscritti e risultati andranno persi (non si può annullare).'}`)) return;
+  delete DB.events[id]; delete CL()['ev:'+id];
   if (id===S.id){ const rest=Object.values(DB.events); S=hydrate(rest.length?rest.sort((a,b)=>(b.event.data||'').localeCompare(a.event.data||''))[0]:defaults()); openT.clear(); }
   save(); render(); openEvents(); toast('Evento eliminato');
 }
@@ -2364,6 +2751,7 @@ function updEvSw(){
   const b=$('#evsw'); if(!b) return;
   const n=Object.keys(DB.events).length, d=S.event.data?new Date(S.event.data+'T12:00').toLocaleDateString('it-IT',{day:'numeric',month:'short'}):'';
   b.innerHTML=`<small>${n>1?`${n} EVENTI · `:''}${esc(d)}</small><b>${esc(S.event.nome||'Nuovo evento')}</b><span class="car">▾</span>`;
+  updCloudBtn();
 }
 /* ---- esporta / importa ---- */
 function download(obj,name){ const b=new Blob([JSON.stringify(obj,null,1)],{type:'application/json'}), a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name; a.click(); }
@@ -2416,7 +2804,8 @@ render();
  * Gonetta Go · Modulo iscrizioni eventi padel
  * Script Google (Apps Script) usato dal tool "Gonetta Padel · Eventi":
  *  - crea il modulo Google di iscrizione di un evento (nome e cognome, più il compagno/a se a coppie);
- *  - legge le iscrizioni ricevute, che il tool importa controllando i doppioni.
+ *  - legge le iscrizioni ricevute, che il tool importa controllando i doppioni;
+ *  - tiene l'archivio condiviso di eventi e campionati (cartella "Gonetta DB" nel tuo Drive).
  * Installazione: nel tool, menu ☰ → Collegamento Google. Copia il codice da lì: contiene già la chiave giusta.
  */
 const KEY = '__CHIAVE__';   // deve essere uguale a quella mostrata nel tool
@@ -2429,6 +2818,8 @@ function doGet(e) {
     else if (p.action === 'ping') res = { ok: true };
     else if (p.action === 'create') res = createForm(p);
     else if (p.action === 'list') res = listResponses(p.id);
+    else if (p.action === 'dbList') res = dbList();
+    else if (p.action === 'dbGet') res = dbGet(p.keys);
     else res = { ok: false, error: 'Azione sconosciuta' };
   } catch (err) {
     res = { ok: false, error: String((err && err.message) || err) };
@@ -2481,6 +2872,134 @@ function listResponses(id) {
     };
   });
   return { ok: true, title: form.getTitle(), accepting: form.isAcceptingResponses(), responses: responses };
+}
+
+/* ---------- Archivio condiviso: eventi e campionati del tool ----------
+ * Ogni evento/campionato è un file JSON nella cartella "Gonetta DB" del tuo Google Drive.
+ * Il file "indice.json" tiene, per ognuno, la versione, chi l'ha salvato e quando:
+ * chi salva sopra una versione cambiata nel frattempo riceve un conflitto e sceglie nel tool cosa tenere.
+ * Dopo aver incollato il codice la prima volta: scegli la funzione "autorizza" qui sopra e premi Esegui. */
+function autorizza() {
+  const f = dbFolder();
+  Logger.log('Archivio pronto: cartella "' + f.getName() + '" nel tuo Google Drive.');
+}
+
+function doPost(e) {
+  let res;
+  try {
+    const b = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (b.key !== KEY) res = { ok: false, error: 'Chiave non valida: ricopia il codice dello script dal tool.' };
+    else if (b.action === 'dbPut') res = dbPut(b.items || [], String(b.by || '').slice(0, 40));
+    else if (b.action === 'dbDel') res = dbDel(String(b.k || ''));
+    else res = { ok: false, error: 'Azione sconosciuta' };
+  } catch (err) {
+    res = { ok: false, error: String((err && err.message) || err) };
+  }
+  return ContentService.createTextOutput(JSON.stringify(res)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function dbFolder() {
+  const pr = PropertiesService.getScriptProperties();
+  const id = pr.getProperty('DB_FOLDER');
+  if (id) {
+    try { const f = DriveApp.getFolderById(id); if (!f.isTrashed()) return f; } catch (err) {}
+  }
+  const f = DriveApp.createFolder('Gonetta DB (archivio eventi)');
+  pr.setProperty('DB_FOLDER', f.getId());
+  return f;
+}
+
+function dbIndex(folder) {
+  const it = folder.getFilesByName('indice.json');
+  if (it.hasNext()) {
+    const f = it.next();
+    return { file: f, data: JSON.parse(f.getBlob().getDataAsString() || '{}') };
+  }
+  return { file: null, data: {} };
+}
+
+function dbSaveIndex(folder, idx) {
+  const s = JSON.stringify(idx.data);
+  if (idx.file) idx.file.setContent(s);
+  else idx.file = folder.createFile('indice.json', s, 'application/json');
+}
+
+function dbRead(m) {
+  return JSON.parse(DriveApp.getFileById(m.file).getBlob().getDataAsString());
+}
+
+function dbList() {
+  const idx = dbIndex(dbFolder()).data;
+  return {
+    ok: true,
+    items: Object.keys(idx).map(function (k) {
+      const m = idx[k];
+      return { k: k, ver: m.ver, by: m.by, at: m.at, meta: m.meta || {} };
+    })
+  };
+}
+
+function dbGet(keys) {
+  const idx = dbIndex(dbFolder()).data, out = {};
+  String(keys || '').split(',').filter(String).forEach(function (k) {
+    const m = idx[k];
+    if (!m) return;
+    try { out[k] = { ver: m.ver, by: m.by, at: m.at, data: dbRead(m) }; } catch (err) {}
+  });
+  return { ok: true, items: out };
+}
+
+function dbPut(items, by) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const folder = dbFolder(), idx = dbIndex(folder), res = {}, now = new Date().toISOString();
+    items.forEach(function (it) {
+      const k = String(it.k || '');
+      if (!/^(ev|ch|common):[\w-]+$/.test(k)) { res[k] = { ok: false, error: 'Elemento non valido' }; return; }
+      const cur = idx.data[k];
+      let data = it.data;
+      if (k === 'common:main') {
+        // dati comuni a tutti (lati dei giocatori, logo): si uniscono, senza conflitti
+        let old = {};
+        if (cur) { try { old = dbRead(cur); } catch (err) {} }
+        data = { roles: Object.assign({}, old.roles || {}, (data && data.roles) || {}), logo: (data && data.logo) || old.logo || null };
+      } else if (!it.force && (cur ? cur.ver : 0) !== (+it.base || 0)) {
+        res[k] = { ok: false, conflict: true, ver: cur ? cur.ver : 0, by: cur ? cur.by : '', at: cur ? cur.at : '' };
+        return;
+      }
+      const s = JSON.stringify(data);
+      let file = null;
+      if (cur) {
+        try { file = DriveApp.getFileById(cur.file); if (file.isTrashed()) file = null; } catch (err) { file = null; }
+      }
+      if (file) file.setContent(s);
+      else file = folder.createFile(k.replace(':', '_') + '.json', s, 'application/json');
+      const ver = (cur ? cur.ver : 0) + 1;
+      idx.data[k] = { ver: ver, by: by, at: now, file: file.getId(), meta: it.meta || {} };
+      res[k] = { ok: true, ver: ver, at: now };
+    });
+    dbSaveIndex(folder, idx);
+    return { ok: true, items: res };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function dbDel(k) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const folder = dbFolder(), idx = dbIndex(folder), m = idx.data[k];
+    if (m) {
+      try { DriveApp.getFileById(m.file).setTrashed(true); } catch (err) {}
+      delete idx.data[k];
+      dbSaveIndex(folder, idx);
+    }
+    return { ok: true };
+  } finally {
+    lock.releaseLock();
+  }
 }
 </script>
 </body>
