@@ -32,6 +32,12 @@ header .evsw .car{position:absolute;right:9px;top:50%;transform:translateY(-50%)
 .cloudbtn.ok i{background:#7ddc5a}.cloudbtn.todo i{background:#ffb020}.cloudbtn.warn i{background:#ff4d4d}.cloudbtn.news i{background:#5ab4ff}.cloudbtn.ro i{background:#c9b6ff}
 .ownbar{display:flex;gap:8px 12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#eef2fb;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;margin:0 0 14px;font-size:14px}
 #app input:disabled,#app select:disabled,#app textarea:disabled{background:#f4f6fa;color:#555;cursor:not-allowed}
+#notice{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:1000;width:min(560px,calc(100% - 20px))}
+.ntc{display:flex;gap:12px;align-items:flex-start;background:#fff;border-left:6px solid var(--navy);border-radius:14px;box-shadow:0 10px 30px rgba(20,30,70,.28);padding:12px 12px 12px 14px;font-size:14.5px;animation:ntcIn .35s ease}
+.ntc.warn{border-left-color:#ff9f1a;background:#fffaf0}.ntc.ok{border-left-color:#8bc34a}
+.ntc .ni{font-size:24px;line-height:1}.ntc .nt{flex:1;min-width:0}.ntc .nt small{display:block;color:var(--muted);margin-top:3px}
+.ntc .nb{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.ntc .x{background:none;border:0;font-size:20px;line-height:1;cursor:pointer;color:var(--muted);padding:0 2px}
+@keyframes ntcIn{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
 .ownbar.mine{background:#f4fbdc;border-color:#b8dc3c}.ownbar.ro{background:#fff6e0;border-color:#ffcf66}.cloudbtn.busy i{background:#fff;animation:clp 1s infinite alternate}
 @keyframes clp{from{opacity:.2}to{opacity:1}}
 .clrow{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:6px;background:#fff}
@@ -311,6 +317,7 @@ label small{font-weight:600;text-transform:none;letter-spacing:0;color:var(--mut
 </div>
 <main id="app"></main>
 <div id="timerbar"></div>
+<div id="notice"></div>
 <div class="toast" id="toast"></div>
 <div id="modal"></div>
 
@@ -1959,7 +1966,7 @@ function ckState(k,R){
 function ckItem(k,force){
   const o=ckObj(k), c=CL()[k], ev=k.startsWith('ev:'), data=ev?evNorm(o):o, sig=strSig(canon(data));
   let meta={sig, name:o.nome||'', sponsor:o.sponsor||''};
-  if (ev){ const r=evRoster(o); meta={sig, name:o.event.nome||'', date:o.event.data||'', ora:o.event.ora||'', tipo:o.event.tipo, champ:o.champ?o.champ.id:'', tappa:o.champ?o.champ.tappa:null, n:r.tit, cap:r.cap, unit:r.unit, owner:ownerOf(o)?o.owner.by:''}; }
+  if (ev){ const r=evRoster(o); meta={sig, name:o.event.nome||'', date:o.event.data||'', ora:o.event.ora||'', tipo:o.event.tipo, champ:o.champ?o.champ.id:'', tappa:o.champ?o.champ.tappa:null, n:r.tit, cap:r.cap, unit:r.unit, owner:ownerOf(o)?o.owner.by:'', ownerDev:ownerOf(o)?o.owner.dev:''}; }
   return { k, data, meta, base:c?c.ver:0, force:!!force };
 }
 /* elementi da inviare + i dati comuni se sono cambiati */
@@ -2095,7 +2102,7 @@ function cloudAutoKeys(){
 }
 async function cloudAuto(){
   if (!cloudAutoOn()||!cloudName()) return;
-  if (CLA.busy||cloudBusyF){ CLA.again=true; return; }
+  if (CLA.busy||cloudBusyF||CLA.syncing){ CLA.again=true; return; }
   const keys=cloudAutoKeys();
   if (!keys.length){ CLA.err=''; updCloudBtn(); return; }
   if (navigator.onLine===false){ CLA.err='nessuna connessione'; updCloudBtn(); return; }
@@ -2111,21 +2118,9 @@ async function cloudAuto(){
 }
 setInterval(()=>{ if(CLA.err) cloudAuto(); },30000);
 window.addEventListener('online',()=>{ if(CLA.err) cloudAuto(); });
-/* novità dall'archivio: all'apertura e quando si torna sull'app. L'evento aperto, se è cambiato solo
-   nell'archivio, si aggiorna da solo (mai mentre si sta scrivendo in un campo o c'è una finestra aperta). */
-async function cloudPeek(){
-  if (!gsReady()||document.hidden||CLA.busy||cloudBusyF) return;
-  let d; try{ d=await gsGet({ action:'dbList' }); }catch(e){ return; }
-  CL_LIST={}; d.items.forEach(x=>CL_LIST[x.k]=x);
-  const k='ev:'+S.id, R=CL_LIST[k], st=R?ckState(k,R):null;
-  const typing=document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName), busyUI=typing||$('#modal').innerHTML;
-  if (R) await cloudFollow(k,R,st,busyUI,true);
-  const t=todayISO();
-  CLA.news=Object.keys(CL_LIST).filter(x=>{ if(!x.startsWith('ev:')) return false; const s=ckState(x,CL_LIST[x]);
-    return s==='behind' || (s==='remote'&&((CL_LIST[x].meta||{}).date||'')>=t); }).length;
-  save(); updCloudBtn();
-}
-setTimeout(cloudPeek,1500);
+/* novità dall'archivio: vedi cloudSync */
+const cloudPeek = () => cloudSync();
+setTimeout(()=>cloudSync(),1500);
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) cloudPeek(); else if(cloudAutoKeys().length) cloudAuto(); });
 /* ---- chi gestisce l'evento ----
    Chi gestisce la serata "prende in gestione" l'evento (S.owner = {by, dev, at}, salvato nell'archivio come il resto).
@@ -2176,30 +2171,94 @@ async function cloudRelease(){
   catch(err){ S.owner=prev; save(); cloudErr(err); }
   ownBusy(''); render();
 }
-/* segue l'archivio per l'evento aperto: in sola lettura sempre, altrimenti solo se qui non ci sono modifiche */
-async function cloudFollow(k,R,st,busyUI,peek){
-  const c=CL()[k]; if(!c||R.ver===c.ver) return;
-  const ro=cloudRO(), wasMine=isMine(ownerOf(S));
-  if (st==='clash'&&!ro){ CLA.clash[k]=Object.assign({k},R); return; }
-  if (!(ro||st==='behind') || busyUI) return;
-  try{ await cloudFetch(cloudDownKeys([k])); }catch(e){ return; }
-  render();
-  const o=ownerOf(S);
-  if (wasMine&&o&&!isMine(o)) modal(`<h2>👁 Ora lo gestisce ${esc(o.by||'un collega')}</h2><p>Ha preso la gestione di questo evento: da qui lo vedi in diretta, in sola lettura. Se ti serve, puoi riprenderla con “Prendo io la gestione”.</p>`);
-  else if (!ro||peek) toast('Evento aggiornato con le modifiche di '+(R.by||'un collega'));
+/* ---- sincronizzazione automatica ----
+   Ogni minuto (ogni 20 s se l'evento aperto è in sola lettura), all'apertura e quando si torna sull'app,
+   il tool legge l'elenco dell'archivio e scarica da solo tutto ciò che è cambiato solo lì.
+   L'evento aperto segue l'archivio se qui non ci sono modifiche, o se è gestito da altri; un avviso dice cosa è cambiato.
+   Gli eventi eliminati su questo dispositivo non tornano da soli (DB.cloudSkip). */
+const CSKIP = () => DB.cloudSkip||(DB.cloudSkip={});
+const cloudPullOn = () => gsReady() && gsConf().pull!==false;
+const nowHMS = () => new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+/* avviso in alto: kind = info | warn | ok; acts = [[etichetta, codice onclick]] */
+let ntcT;
+function notice(icon,html,kind,sticky,acts){
+  clearTimeout(ntcT);
+  $('#notice').innerHTML=`<div class="ntc ${kind||''}" role="status"><div class="ni">${icon}</div><div class="nt">${html}${acts&&acts.length?`<div class="nb">${acts.map(([l,c],i)=>`<button class="btn ${i?'ghost ':''}sm" onclick="closeNotice();${c}">${l}</button>`).join('')}</div>`:''}</div><button class="x" title="Chiudi" onclick="closeNotice()">×</button></div>`;
+  if (!sticky) ntcT=setTimeout(closeNotice,7000);
+  if (kind==='warn'&&navigator.vibrate) try{ navigator.vibrate([120,60,120]); }catch(e){}
 }
-/* diretta: ogni 20 s in sola lettura, ogni minuto negli altri eventi condivisi */
-async function cloudLive(){
-  if (!gsReady()||document.hidden||CLA.busy||cloudBusyF) return;
-  const k='ev:'+S.id; let d; try{ d=await gsGet({ action:'dbList' }); }catch(e){ return; }
-  CL_LIST={}; d.items.forEach(x=>CL_LIST[x.k]=x);
-  CLA.live=new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
-  const R=CL_LIST[k];
-  if (R){ const typing=document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
-    await cloudFollow(k,R,ckState(k,R),typing||!!$('#modal').innerHTML,false); }
-  updOwnBar(); updCloudBtn();
+function closeNotice(){ clearTimeout(ntcT); $('#notice').innerHTML=''; }
+/* cosa è cambiato in un evento, in breve */
+function evDiff(a,b){
+  const out=[], cp=s=>(FORMATS[s.event.tipo]||{}).couples, np=s=>parsePlayers(s.playersText||'',cp(s)).length, nd=s=>(s.matches||[]).filter(m=>m.done).length, nm=s=>(s.matches||[]).length;
+  const dp=np(b)-np(a), dd=nd(b)-nd(a), u=cp(b)?['coppia','coppie']:['iscritto','iscritti'];
+  if (dp>0) out.push(`+${dp} ${dp===1?u[0]:u[1]}`); else if (dp<0) out.push(`${-dp} ${-dp===1?u[0]:u[1]} in meno`);
+  if (!nm(a)&&nm(b)) out.push('partite generate'); else if (nm(b)>nm(a)) out.push('nuovo turno');
+  if (dd>0) out.push(`${dd} nuov${dd===1?'o risultato':'i risultati'}`); else if (dd<0||(nm(a)&&!nm(b))) out.push('risultati corretti');
+  const ea=a.event, eb=b.event;
+  if (ea.nome!==eb.nome||ea.data!==eb.data||ea.ora!==eb.ora||ea.tipo!==eb.tipo) out.push('dati dell’evento');
+  return out.join(', ')||'piccole modifiche';
 }
-setInterval(()=>{ if(document.hidden||!isShared(S)) return; CLA.tick=(CLA.tick||0)+1; if(cloudRO()||CLA.tick%3===0) cloudLive(); },20000);
+async function cloudSync(manual, now){
+  if (!gsReady()||document.hidden||CLA.busy||cloudBusyF||OWN_BUSY||CLA.syncing) return;
+  if (!manual&&!cloudPullOn()) return;
+  CLA.syncing=true;
+  try{
+    let d; try{ d=await gsGet({ action:'dbList' }); }catch(e){ return; }
+    CL_LIST={}; d.items.forEach(x=>CL_LIST[x.k]=x);
+    CLA.live=nowHMS();
+    const cur='ev:'+S.id, skip=CSKIP(), down=[];
+    // gestito da un altro dispositivo secondo l'archivio: qui non si può salvare, quindi l'archivio vince
+    const otherOwned = R => !!(R.meta&&R.meta.ownerDev&&R.meta.ownerDev!==cloudDev());
+    Object.keys(CL_LIST).forEach(k=>{
+      if (k==='common:main'||k===cur||skip[k]) return;
+      const R=CL_LIST[k], st=ckState(k,R);
+      if (st==='behind'||st==='remote'||(st==='clash'&&otherOwned(R))) down.push(k);
+      else if (st==='clash') CLA.clash[k]=Object.assign({k},R);
+    });
+    if (down.length){ try{ await cloudFetch(cloudDownKeys(down)); }catch(e){ down.length=0; } }
+    const R=CL_LIST[cur], curDone = R ? await cloudFollowCur(R, otherOwned(R), now) : false;
+    if (down.length&&!curDone){ const n=down.filter(k=>k.startsWith('ev:')).length; if(n) toast(`📥 ${n} event${n===1?'o aggiornato':'i aggiornati'} dall’archivio`); }
+    CLA.news=Object.keys(CL_LIST).filter(k=>k.startsWith('ev:')&&!skip[k]&&['behind','remote'].includes(ckState(k,CL_LIST[k]))).length;
+    save();
+    if (down.length){ if($('#cloudList')){ cloudRows(); renderCloud(); } else if($('#modal .evhead')) openEvents(); }
+    updOwnBar(); updCloudBtn();
+  } finally { CLA.syncing=false; if(CLA.again){ CLA.again=false; cloudAutoSoon(); } }
+}
+/* l'evento aperto: si aggiorna e avvisa. Ritorna true se ha mostrato un avviso */
+async function cloudFollowCur(R, otherOwned, now){
+  const k='ev:'+S.id, c=CL()[k]; if(!c||R.ver===c.ver) return false;
+  const st=ckState(k,R); if (st==='synced') return false;
+  const ro=cloudRO(), takeover=otherOwned&&(ownerOf(S)||{}).dev!==R.meta.ownerDev, by=R.by||'un collega';
+  if (st==='clash'&&!ro&&!takeover){
+    if (CLA.noticed[k]!==R.ver){ CLA.noticed[k]=R.ver; CLA.clash[k]=Object.assign({k},R);
+      notice('⚠️',`<b>${esc(by)}</b> ha modificato questo evento mentre lo modificavi anche tu.<small>Scegli quale versione tenere: finché non scegli, qui non si salva più da solo.</small>`,'warn',true,[['Scegli',`cloudConflict(CLA.clash['${k}'])`]]); }
+    return true;
+  }
+  if (!(ro||takeover||st==='behind')) return false;
+  const typing=document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+  if ((typing||$('#modal').innerHTML)&&!takeover&&!now){
+    if (CLA.noticed[k]!==R.ver){ CLA.noticed[k]=R.ver;
+      notice('🔄',`<b>${esc(by)}</b> ha aggiornato questo evento.<small>Lo aggiorno appena finisci, oppure subito.</small>`,'',true,[['Aggiorna ora','cloudSync(true,true)']]); }
+    return true;
+  }
+  const old=JSON.parse(JSON.stringify(S)), lost=ckLocal(k)==='ahead', oo=ownerOf(old);
+  try{ await cloudFetch(cloudDownKeys([k])); }catch(e){ return false; }
+  CLA.noticed[k]=R.ver; render();
+  const no=ownerOf(S);
+  if (no&&!isMine(no)&&(!oo||oo.dev!==no.dev)){
+    notice('✋',`<b>${esc(no.by||by)}</b> ha preso in gestione questo evento.<small>Ora lo vedi in diretta, in sola lettura.${isMine(oo)&&lost?' Le tue ultime modifiche non salvate sono state scartate.':''}</small>`,isMine(oo)?'warn':'',true,isMine(oo)?[['OK','0'],['✋ La riprendo io','cloudTake()']]:[]);
+  } else if (oo&&!isMine(oo)&&!no){
+    notice('👐',`<b>${esc(oo.by||by)}</b> ha rilasciato la gestione di questo evento.<small>Ora puoi modificarlo, o prenderlo in gestione tu.</small>`,'ok',true,[['✋ Prendo in gestione','cloudTake()']]);
+  } else {
+    notice('🔄',`Aggiornato da <b>${esc(by)}</b>: ${esc(evDiff(old,S))}.`,'',false);
+  }
+  return true;
+}
+const cloudLive = () => cloudSync();
+CLA.noticed={};
+setInterval(()=>{ if(document.hidden||!gsReady()) return; CLA.tick=(CLA.tick||0)+1; if(cloudRO()||CLA.tick%3===0) cloudSync(); },20000);
+function setCloudPull(on){ gsConf().pull=!!on; gsSave(); if(on) cloudSync(); updCloudBtn(); }
 /* in sola lettura i comandi che modificano l'evento non partono */
 const RO_OK=/^(copyText|shareText|sharePoster|shareChamp|downloadPoster|downloadChamp|openWhatsApp|go|sub|jumpT|toggleT|openHelp|openMenu|openEvents|openCloud|cloudBtnClick|cloudTake|closeModal|champPlayer|openChamp|setStyle|setFmt|startTimer|pauseTimer|stopTimer|addTimer|exportJSON|switchEvent|S\.tab|DB\.champSel)\b/;
 document.addEventListener('click',ev=>{
@@ -2237,13 +2296,15 @@ async function openCloud(){
   if (!$('#cloudList')) modal(`<h2>☁️ Archivio condiviso</h2><div id="cloudList"><p class="hint">Leggo l’archivio…</p></div>`);
   let d; try{ d=await gsGet({ action:'dbList' }); }catch(err){ return cloudErr(err); }
   CL_LIST={}; d.items.forEach(x=>CL_LIST[x.k]=x);
+  cloudRows(); CLA.news=0; save(); renderCloud(); updCloudBtn();
+}
+function cloudRows(){
   const keys=new Set([...Object.keys(CL_LIST), ...Object.keys(DB.events).map(id=>'ev:'+id), ...Object.keys(CH()).map(id=>'ch:'+id)]);
   keys.delete('common:main');
   // un evento appena creato e mai compilato non va nell'archivio
   const blank=k=>{ const o=k.startsWith('ev:')&&ckObj(k); return !!o&&!o.event.nome&&!(o.playersText||'').trim()&&!(o.matches||[]).length; };
   CL_ROWS=[...keys].map(k=>({ k, R:CL_LIST[k], st:ckState(k,CL_LIST[k]) })).filter(x=>x.st&&!(x.st==='local'&&blank(x.k)));
   CL_ROWS.forEach(x=>{ if(x.st==='clash') CLA.clash[x.k]=Object.assign({k:x.k},x.R); else delete CLA.clash[x.k]; });
-  CLA.news=0; save(); renderCloud(); updCloudBtn();
 }
 function cloudRow(x){
   const ev=x.k.startsWith('ev:'), o=ckObj(x.k), m=(x.R&&x.R.meta)||{}, [cls,lab]=CL_ST[x.st];
@@ -2272,12 +2333,13 @@ function renderCloud(){
    ${evs.length?`<div class="evsec">Eventi</div>${evs.map(cloudRow).join('')}`:'<p class="hint">Nessun evento.</p>'}
    ${chs.length?`<div class="evsec">Campionati</div>${chs.map(cloudRow).join('')}`:''}
    <label class="chk" style="margin-top:10px;padding-top:0;align-items:flex-start;gap:8px;font-weight:400"><input type="checkbox" style="margin-top:3px" ${cloudAutoOn()?'checked':''} onchange="setCloudAuto(this.checked)"> <span><b>Salvataggio automatico</b> su questo dispositivo: gli eventi già nell’archivio si salvano da soli dopo ogni modifica; senza rete, appena torna.</span></label>
+   <label class="chk" style="margin-top:6px;padding-top:0;align-items:flex-start;gap:8px;font-weight:400"><input type="checkbox" style="margin-top:3px" ${cloudPullOn()?'checked':''} onchange="setCloudPull(this.checked)"> <span><b>Ricevi gli aggiornamenti da solo</b>: ogni minuto (ogni 20 secondi in diretta) scarico le modifiche dei colleghi. Se cambia l’evento che hai aperto, ti avviso.${CLA.live?' Ultimo controllo alle '+CLA.live+'.':''}</span></label>
    <p class="hint">La prima volta un evento si condivide con ☁️ in alto (o “Salva”). Il pallino di ☁️ dice lo stato: 🟢 salvato, 🟠 da salvare, 🔴 da scegliere, 🔵 novità dai colleghi. Chi gestisce la serata tocca <b>✋ Prendo in gestione</b> in cima all’evento: gli altri lo vedono in diretta, in sola lettura. Senza gestore, se due persone modificano lo stesso evento, chi salva per secondo sceglie quale versione tenere.</p>`;
 }
 async function cloudDo(k,dir){
   try{
     if (dir==='up'){ if(!needName()) return; const clash=await cloudPut(cloudItems([k])); if(clash.length) return cloudConflict(clash[0],clash.slice(1)); toast('Salvato nell’archivio ☁️'); }
-    else { await cloudFetch(cloudDownKeys([k])); toast('Scaricato ✅'); }
+    else { delete CSKIP()[k]; await cloudFetch(cloudDownKeys([k])); toast('Scaricato ✅'); }
   }catch(err){ return cloudErr(err); }
   render(); openCloud();
 }
@@ -2289,7 +2351,7 @@ async function cloudAll(dir){
   const box=$('#cloudList'); if(box) box.innerHTML=`<p class="hint">${dir==='up'?'Salvo':'Scarico'} ${ks.length} element${ks.length===1?'o':'i'}…</p>`;
   try{
     if (dir==='up'){ if(!needName()) return renderCloud(); const clash=await cloudPut(cloudItems(ks)); toast(`Salvati: ${ks.length-clash.length}`+(clash.length?` · ${clash.length} da scegliere`:'')); }
-    else { await cloudFetch(cloudDownKeys(ks)); toast(`Scaricati: ${ks.length}`); }
+    else { ks.forEach(k=>delete CSKIP()[k]); await cloudFetch(cloudDownKeys(ks)); toast(`Scaricati: ${ks.length}`); }
   }catch(err){ return cloudErr(err); }
   render(); openCloud();
 }
@@ -2440,6 +2502,7 @@ function deleteChamp(cid){
   const C=CH()[cid]; if(!C) return;
   if (!confirm(`Eliminare il campionato “${C.nome}”? Le tappe restano come eventi normali, senza classifica di campionato.`)) return;
   allEvents().forEach(s=>{ if(s.champ&&s.champ.id===cid){ s.champ=null; if(s!==S) DB.events[s.id]=s; } });
+  if (CL()['ch:'+cid]){ CSKIP()['ch:'+cid]=1; delete CL()['ch:'+cid]; }
   delete CH()[cid]; DB.champSel=null; save(); render(); toast('Campionato eliminato');
 }
 function setCS(el){
@@ -2741,7 +2804,8 @@ function duplicateEvent(id){
 }
 function deleteEvent(id){
   const s=id===S.id?S:DB.events[id]; if(!s) return;
-  if (!confirm(`Eliminare l’evento “${s.event.nome||'senza nome'}” del ${fmtDateShort(s.event.data)}? ${CL()['ev:'+id]?'Lo tolgo solo da questo dispositivo: nell’archivio condiviso resta.':'Iscritti e risultati andranno persi (non si può annullare).'}`)) return;
+  if (!confirm(`Eliminare l’evento “${s.event.nome||'senza nome'}” del ${fmtDateShort(s.event.data)}? ${CL()['ev:'+id]?'Lo tolgo solo da questo dispositivo: nell’archivio condiviso resta (e non lo riscarico da solo).':'Iscritti e risultati andranno persi (non si può annullare).'}`)) return;
+  if (CL()['ev:'+id]) CSKIP()['ev:'+id]=1;
   delete DB.events[id]; delete CL()['ev:'+id];
   if (id===S.id){ const rest=Object.values(DB.events); S=hydrate(rest.length?rest.sort((a,b)=>(b.event.data||'').localeCompare(a.event.data||''))[0]:defaults()); openT.clear(); }
   save(); render(); openEvents(); toast('Evento eliminato');
