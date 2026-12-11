@@ -32,6 +32,13 @@ header .evsw .car{position:absolute;right:9px;top:50%;transform:translateY(-50%)
 .cloudbtn.ok i{background:#7ddc5a}.cloudbtn.todo i{background:#ffb020}.cloudbtn.warn i{background:#ff4d4d}.cloudbtn.news i{background:#5ab4ff}.cloudbtn.ro i{background:#c9b6ff}
 .ownbar{display:flex;gap:8px 12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#eef2fb;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;margin:0 0 14px;font-size:14px}
 #app input:disabled,#app select:disabled,#app textarea:disabled{background:#f4f6fa;color:#555;cursor:not-allowed}
+.prezzorow{display:flex;gap:6px;align-items:center}.prezzorow input{flex:1;min-width:0}.prezzorow .btn{white-space:nowrap}
+.genbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.genbar .switch{flex:0 0 auto}
+.geninfo{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;min-height:45px;padding:6px 12px;border:1.5px solid var(--line);border-radius:10px;background:#f6f8fd;font-size:14px;color:var(--ink)}
+.geninfo b{color:var(--navy)}.geninfo a{font-size:13px;color:var(--muted)}
+.genbtns{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+@media(max-width:560px){.genbtns{margin-left:0;width:100%}.genbtns .btn{flex:1}}
 #notice{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:1000;width:min(560px,calc(100% - 20px))}
 .ntc{display:flex;gap:12px;align-items:flex-start;background:#fff;border-left:6px solid var(--navy);border-radius:14px;box-shadow:0 10px 30px rgba(20,30,70,.28);padding:12px 12px 12px 14px;font-size:14.5px;animation:ntcIn .35s ease}
 .ntc.warn{border-left-color:#ff9f1a;background:#fffaf0}.ntc.ok{border-left-color:#8bc34a}
@@ -368,7 +375,7 @@ function newId(){ return 'e'+Date.now().toString(36)+Math.random().toString(36).
 function defaults(){
   return { v:1, id:newId(), tab:'lancio', sub:'partecipanti',
     event:{ nome:'', data:new Date().toISOString().slice(0,10), ora:'19:00', durata:120,
-      livello:'Go7.5 – Go10', livDa:'Go7.5', livA:'Go10', genere:'Misto', costo:15, tipo:'americano',
+      livello:'Go7.5 – Go10', livDa:'Go7.5', livA:'Go10', genere:'Misto', costo:15, prezzoTxt:'', prezzoAuto:true, tipo:'americano',
       campi:2, max:8, scoring:'punti', target:24, terzo:'super', matchMin:20, cambioMin:3,
       timed:true, autoTime:true, link:'', formId:'', formEdit:'', formCouples:null, luogo:'Gonetta Go', note:'', contatto:'', premio:'', gironiN:2, qualificate:2, turni:0, mescola:false },
     playersText:'', players:[], matches:[], gen:null, champ:null, timer:null, logo:null, roles:{},
@@ -553,6 +560,37 @@ function roster(){
   const tit=all.slice(0,cap), ris=all.slice(cap);
   return { all, tit, ris, cap, missing:Math.max(0,cap-tit.length), unit:f.couples?['coppia','coppie']:['giocatore','giocatori'] };
 }
+/* Rilancio: frase sui posti liberi, a fasce (tanti / pochi / ultimo) e a rotazione.
+   La variante cambia con il numero di iscritti e a ogni rilancio inviato (S.rel.n), anche se gli iscritti non cambiano.
+   Gli invii ravvicinati (Copia + WhatsApp entro REL_GAP) contano come un solo rilancio e usano la stessa frase. */
+const REL_GAP=10*60*1000;
+function relIdx(){ const R=S.rel||{n:0,at:0}; return (R.n||0) + (R.at && Date.now()-R.at>REL_GAP ? 1 : 0); }
+function relSend(fn){
+  const t=relaunchMsg();
+  if (!cloudRO()){ S.rel={n:relIdx(),at:Date.now()}; save(); }
+  fn(t);
+}
+function relNext(){
+  if (cloudRO()) return roToast();
+  S.rel={n:relIdx()+1,at:0}; save();
+  const rm=$('#rmsg'); if(rm) rm.textContent=relaunchMsg();
+}
+function missingLine(r){
+  const n=r.missing, cp=r.unit[0]==='coppia', U=r.unit[1];
+  const V = n===1 ? [
+      `🚨 *ULTIMO POSTO DISPONIBILE! Chi lo prende?*`,
+      `🎾 *Manca ${cp?'una sola coppia':'un solo giocatore'} e siamo al completo: entra in campo!*`,
+      `🔔 *Ultima chiamata: 1 posto libero, poi si gioca!*` ]
+    : n<=3 ? [
+      `⚡ *Solo ${n} posti rimasti: chi arriva prima, gioca!*`,
+      `🏃 *Ultimi ${n} posti: il campo si sta riempiendo, non restare in panchina!*`,
+      `🔥 *Mancano solo ${n} ${U} per il tutto esaurito: è il tuo momento!*` ]
+    : [
+      `🔥 *Ancora ${n} posti in campo: chi raccoglie la sfida?*`,
+      `💪 *Cercasi ${n} ${U}: scendi in campo con noi!*`,
+      `🎾 *${n} posti liberi aspettano solo te: prenota il tuo e preparati a sudare!*` ];
+  return V[(r.tit.length+relIdx())%V.length];
+}
 /* Messaggio di rilancio: come il lancio, con l'elenco di iscritti e riserve */
 function rosterBlock(){
   const r=roster(), L=[];
@@ -561,11 +599,27 @@ function rosterBlock(){
   // tutti i posti numerati: quelli liberi restano vuoti
   for (let i=0;i<r.cap;i++) L.push(r.tit[i] ? `${i+1}. ${r.tit[i].name}` : `${i+1}.`);
   L.push('');
-  if (r.missing) L.push(`⏳ *${r.missing===1?'Manca ancora 1 '+r.unit[0]:'Mancano ancora '+r.missing+' '+r.unit[1]}!*`);
+  if (r.missing) L.push(missingLine(r));
   else L.push('✅ *Posti esauriti!*');
   if (r.ris.length){ L.push('', `🔄 *Riserve*`); r.ris.forEach((p,i)=>L.push(`R${i+1}. ${p.name}`)); }
   if (!r.missing) L.push('', '_Vuoi giocare? Iscriviti come riserva: ti avvisiamo se si libera un posto._');
   return L;
+}
+/* Prezzo nei messaggi: testo libero. Finché è "auto" segue il numero (costo); scritto a mano resta tuo.
+   Vuoto (a mano) = nessuna riga prezzo nei messaggi. */
+const prezzoAutoTxt = e => (e.costo===''||e.costo==null) ? '' : `${String(e.costo).replace('.',',')} € a persona`;
+const prezzoTxt = e => e.prezzoAuto===false ? String(e.prezzoTxt||'').trim() : prezzoAutoTxt(e);
+function prezzoLbl(){ return 'Prezzo nei messaggi'+(E().prezzoAuto===false?'':' · auto'); }
+function updPrezzoFld(force){
+  const i=document.querySelector('[data-k="prezzoTxt"]'); if(!i) return;
+  if (force||document.activeElement!==i) i.value=prezzoTxt(E());
+  const l=$('#prezzoLbl'); if(l) l.textContent=prezzoLbl();
+  const b=$('#prezzoRst'); if(b) b.style.display=E().prezzoAuto===false?'':'none';
+}
+function prezzoReset(){
+  E().prezzoAuto=true; E().prezzoTxt=''; save(); updPrezzoFld(true);
+  const m=$('#msg'); if(m) m.textContent=launchMsg();
+  toast('Prezzo di nuovo automatico');
 }
 function relaunchMsg(){ return launchMsg(rosterBlock()); }
 function launchMsg(extra){
@@ -580,7 +634,7 @@ function launchMsg(extra){
   L.push(`🎯 Punteggio: ${scoringLabel()}`);
   L.push(`📊 Livello: ${levelLabel()}`);
   L.push(`👥 ${e.genere} · max ${e.max} giocatori`+(f.couples?` (${Math.floor(e.max/2)} coppie)`:''));
-  L.push(`💶 ${e.costo} € a persona`);
+  { const p=prezzoTxt(e); if (p) L.push(`💶 ${p}`); }
   if (e.premio) L.push(`🎁 Premi: ${e.premio}`);
   L.push('', `ℹ️ _${f.short}_`);
   if (CL) L.push('', ...CL.body);
@@ -1063,6 +1117,8 @@ function viewLancio(){
       fld('luogo','Luogo','text','',1)) +
     section('🏆','Formula e partecipanti',
       sel('tipo','Tipologia',Object.keys(FORMATS).map(k=>[k,fmtOf(k).label]),true,2)+
+      (e.tipo==='gironi'?fld('gironiN','Numero gironi','number','min="1" max="8"',1)+fld('qualificate','Qualificate per girone','number','min="1" max="4"',1):'')+
+      (e.tipo==='americano'?fld('turni',`Numero turni (0 = auto: ${plannedTurni()})`,'number','min="0"',2):'')+
       sel('genere','Genere',[['Maschile','Maschile'],['Femminile','Femminile'],['Misto','Misto'],['Open','Open']],true,2)+
       levelField()+
       fld('max','Giocatori (max)','number','min="4" step="'+(F().couples?2:1)+'"',2)+
@@ -1078,7 +1134,8 @@ function viewLancio(){
       `<div class="s4 note ${est.warn?'warn':''}" id="est" style="margin:0">⏱️ ${est.txt}</div>`) +
     section('💶','Quota e premi',
       fld('costo','Costo a persona (€)','number','min="0" step="0.5"',1)+
-      fld('premio','Premio per i vincitori','text','placeholder="es. 1ª coppia: 2 racchette · 2ª: buono 50 € · 3ª: tubo di palline"',3)) +
+      `<div class="s3"><label id="prezzoLbl">${prezzoLbl()}</label><div class="prezzorow"><input type="text" data-k="prezzoTxt" value="${esc(prezzoTxt(e))}" placeholder="es. 15 € soci · 20 € esterni (vuoto = non indicato)"><button class="btn ghost sm" id="prezzoRst" onclick="prezzoReset()" title="Torna al prezzo automatico dal costo a persona" style="${e.prezzoAuto===false?'':'display:none'}">↺ Ripristina</button></div></div>`+
+      fld('premio','Premio per i vincitori','text','placeholder="es. 1ª coppia: 2 racchette · 2ª: buono 50 € · 3ª: tubo di palline"',4)) +
     section('✍️','Iscrizioni e contatti',
       fld('link','Link iscrizione (Google Form)','url','placeholder="https://forms.gle/..."',2)+
       fld('contatto','Contatto per info','text','placeholder="es. Marco 333 1234567"',2)+
@@ -1185,10 +1242,12 @@ function plistHTML(){
 function viewPartecipanti(){
   const e=E(), f=F(), parsed=parsePlayers(S.playersText,f.couples), started=S.matches.length>0;
   const sameFmt = !S.gen || S.gen.tipo===e.tipo;
+  const Q=+e.qualificate||1;
+  const info = e.tipo==='gironi' ? `🏆 <b>${+e.gironiN||1} gironi</b> · ${Q===1?'passa la prima':'passano le prime '+Q} di ogni girone`
+    : e.tipo==='americano' ? `🔁 <b>${+e.turni||plannedTurni()} turni</b>${+e.turni?'':' (automatico)'}` : '';
   const opts =
-    (e.tipo==='americano'?fld('turni',`Numero turni (0 = auto: ${plannedTurni()})`,'number','min="0"','',2):'')+
-    (e.tipo==='gironi'?fld('gironiN','Numero gironi','number','min="1" max="8"','',1)+fld('qualificate','Qualificate per girone','number','min="1" max="4"','',1):'')+
-    `<div class="s2"><label>Ordine</label><label class="switch"><input type="checkbox" data-k="mescola" ${e.mescola?'checked':''}><span class="sl"></span><span class="st">Mescola a caso</span></label></div>`;
+    (info?`<div class="geninfo"><span>${info}</span><a href="#" onclick="S.tab='lancio';save();render();return false">Modifica nel Lancio</a></div>`:'')+
+    `<label class="switch"><input type="checkbox" data-k="mescola" ${e.mescola?'checked':''}><span class="sl"></span><span class="st">Mescola a caso</span></label>`;
   return `<div class="pgrid">
     <section class="card fsec">
       <div class="sec-h"><span class="ic">📝</span><div><h3>Elenco ${f.couples?'coppie':'giocatori'}</h3><p class="hint" style="margin:0">${f.couples?'Una coppia per riga: “Mario Rossi / Luca Bianchi”. Oppure un nome per riga: verranno accoppiati a due a due.':'Un giocatore per riga.'}</p></div></div>
@@ -1202,23 +1261,25 @@ function viewPartecipanti(){
       <div id="plist">${plistHTML()}</div>
     </section>
     <section class="card fsec pfull">
+      <div class="sec-h"><span class="ic">⚙️</span><div><h3>Genera le partite</h3><p class="hint" style="margin:0">${started?`Evento in corso: ${S.matches.filter(m=>m.done).length}/${S.matches.length} partite giocate.`:'Controlla l’elenco e premi “Genera partite”.'}</p></div></div>
+      ${started&&!sameFmt?`<div class="note warn" style="margin:0 0 12px">Hai cambiato tipologia dopo aver generato le partite: rigenera per applicarla.</div>`:''}
+      <div class="genbar">${opts}
+        <div class="genbtns">
+          ${started&&sameFmt?`<button class="btn ghost" onclick="renameOnly()">✏️ Aggiorna solo i nomi</button>`:''}
+          <button class="btn" onclick="generate()">${started?'🔄 Rigenera partite':'▶️ Genera partite'}</button>
+        </div>
+      </div>
+      ${started?`<p class="hint">“Rigenera” cancella i risultati. “Aggiorna solo i nomi” corregge i nomi senza toccare partite e risultati.</p>`:''}
+    </section>
+    <section class="card fsec pfull">
       <div class="sec-h"><span class="ic">📣</span><div><h3>Rilancio su WhatsApp</h3><p class="hint" style="margin:0">Il messaggio di lancio con l’elenco aggiornato di iscritti, posti liberi e riserve</p></div></div>
       <pre class="msg rmsg" id="rmsg">${esc(relaunchMsg())}</pre>
       <div class="row">
-        <button class="btn" onclick="copyText(relaunchMsg())">📋 Copia</button>
-        <button class="btn sec" onclick="openWhatsApp(relaunchMsg())">💬 WhatsApp</button>
-        <button class="btn ghost" onclick="shareText(relaunchMsg())">↗ Condividi</button>
+        <button class="btn" onclick="relSend(copyText)">📋 Copia</button>
+        <button class="btn sec" onclick="relSend(openWhatsApp)">💬 WhatsApp</button>
+        <button class="btn ghost" onclick="relSend(shareText)">↗ Condividi</button>
+        <button class="btn ghost" onclick="relNext()" title="Mostra un’altra frase per i posti liberi">🔄 Altra frase</button>
       </div>
-    </section>
-    <section class="card fsec pfull">
-      <div class="sec-h"><span class="ic">⚙️</span><div><h3>Genera le partite</h3><p class="hint" style="margin:0">${started?`Evento in corso: ${S.matches.filter(m=>m.done).length}/${S.matches.length} partite giocate.`:'Controlla l’elenco e premi “Genera partite”.'}</p></div></div>
-      <div class="g4">${opts}</div>
-      ${started&&!sameFmt?`<div class="note warn">Hai cambiato tipologia dopo aver generato le partite: rigenera per applicarla.</div>`:''}
-      <div class="row" style="margin-top:14px">
-        <button class="btn" onclick="generate()">${started?'🔄 Rigenera partite':'▶️ Genera partite'}</button>
-        ${started&&sameFmt?`<button class="btn ghost" onclick="renameOnly()">✏️ Aggiorna solo i nomi</button>`:''}
-      </div>
-      ${started?`<p class="hint">“Rigenera” cancella i risultati. “Aggiorna solo i nomi” corregge i nomi senza toccare partite e risultati.</p>`:''}
     </section>
   </div>`;
 }
@@ -1812,6 +1873,8 @@ document.addEventListener('input', ev=>{
     const k=el.dataset.k; let v=el.type==='checkbox'?el.checked:el.value;
     if (el.type==='number') v = v===''?'':+v;
     E()[k]=v;
+    if (k==='prezzoTxt'){ E().prezzoAuto=false; updPrezzoFld(); }
+    if (k==='costo') updPrezzoFld();
     if (k==='matchMin'||k==='cambioMin') E().autoTime=false;
     else if (['durata','tipo','campi','max','timed','gironiN','qualificate'].includes(k)) applyAuto();
     if (k==='livDa'||k==='livA') normLevel(k);
@@ -1916,7 +1979,7 @@ function formDesc(){
   L.push(`🎯 Punteggio: ${scoringLabel()}`);
   L.push(`📊 Livello: ${levelLabel()}`);
   L.push(`👥 ${e.genere} · max ${e.max} giocatori`+(f.couples?` (${Math.floor(e.max/2)} coppie)`:''));
-  L.push(`💶 ${e.costo} € a persona`);
+  { const p=prezzoTxt(e); if (p) L.push(`💶 ${p}`); }
   if (e.premio) L.push(`🎁 Premi: ${e.premio}`);
   if (e.note) L.push('', e.note);
   L.push('', f.couples?'Iscrivi la tua coppia: basta una sola iscrizione per coppia.':f.roles?'Iscriviti con nome e cognome e indica il lato in cui giochi (destra o sinistra).':'Iscriviti con nome e cognome.');
@@ -1956,6 +2019,7 @@ function ckLocal(k){ const o=ckObj(k), c=CL()[k]; if(!o) return null; return !c?
 /* stato rispetto all'elenco del cloud (R = voce dell'elenco, se c'è) */
 function ckState(k,R){
   const o=ckObj(k), c=CL()[k];
+  if (R&&R.del) return o ? 'deleted' : null;
   if (!R) return o ? (c?'gone':'local') : null;
   if (!o) return 'remote';
   const L=ckSig(k,o);
@@ -2002,6 +2066,7 @@ async function cloudPut(items){
     const part=items.slice(i,i+8), d=await gsPost({ action:'dbPut', by:cloudName(), items:part });
     part.forEach(it=>{ const r=d.items[it.k]; if(!r) return;
       if (r.ok){ CL()[it.k]={ ver:r.ver, sig:it.meta.sig }; delete CLA.clash[it.k]; }
+      else if (r.conflict&&r.del){ CL_LIST[it.k]={ k:it.k, del:true, ver:r.ver, by:r.by, at:r.at, meta:{} }; }
       else if (r.conflict){ const c=Object.assign({k:it.k},r); CLA.clash[it.k]=c; clash.push(c); } });
     save();
   }
@@ -2053,6 +2118,7 @@ function cloudCur(){
   const k='ev:'+S.id, st=ckLocal(k);
   if (cloudBusyF||CLA.busy) return ['busy','Salvataggio in corso…'];
   if (cloudRO()) return ['ro','Sola lettura: lo gestisce '+(S.owner.by||'un collega')+'. Si aggiorna da solo'];
+  if (CL_LIST[k]&&CL_LIST[k].del) return ['warn','Eliminato dall’archivio da '+(CL_LIST[k].by||'un collega')+': tocca per decidere'];
   if (CLA.clash[k]) return ['warn','Modificato anche da '+(CLA.clash[k].by||'un altro')+': tocca per scegliere quale versione tenere'];
   if (st==='new') return ['todo','Non è ancora nell’archivio condiviso: tocca per salvarlo e condividerlo'];
   if (st==='ahead') return ['todo', CLA.err ? 'Non salvato ('+CLA.err+'): riprovo da solo, oppure tocca per riprovare ora' : cloudAutoOn()?'Modifiche in salvataggio…':'Modifiche da salvare: tocca per salvare'];
@@ -2070,7 +2136,7 @@ function cloudBtnClick(){
   const k='ev:'+S.id, [cls]=cloudCur();
   if (cls==='busy') return toast('Salvataggio in corso…');
   if (cls==='ro') return roToast();
-  if (cls==='warn') return cloudConflict(CLA.clash[k]);
+  if (cls==='warn') return CL_LIST[k]&&CL_LIST[k].del ? cloudGoneAsk(k) : cloudConflict(CLA.clash[k]);
   if (cls==='ok'||cls==='news') return openCloud();
   cloudSaveCurrent();
 }
@@ -2098,7 +2164,7 @@ var CLA={ t:null, busy:false, again:false, err:'', clash:{}, news:0 };
 const cloudAutoOn = () => gsReady() && gsConf().auto!==false;
 function cloudAutoSoon(){ if(!CLA||!cloudAutoOn()) return; clearTimeout(CLA.t); CLA.t=setTimeout(cloudAuto,4000); }
 function cloudAutoKeys(){
-  return Object.keys(CL()).filter(k=>/^(ev|ch):/.test(k) && !CLA.clash[k] && !(k.startsWith('ev:')&&cloudRO(ckObj(k))) && ckLocal(k)==='ahead');
+  return Object.keys(CL()).filter(k=>/^(ev|ch):/.test(k) && !CLA.clash[k] && !(CL_LIST[k]&&CL_LIST[k].del) && !(k.startsWith('ev:')&&cloudRO(ckObj(k))) && ckLocal(k)==='ahead');
 }
 async function cloudAuto(){
   if (!cloudAutoOn()||!cloudName()) return;
@@ -2217,11 +2283,13 @@ async function cloudSync(manual, now){
       else if (st==='clash') CLA.clash[k]=Object.assign({k},R);
     });
     if (down.length){ try{ await cloudFetch(cloudDownKeys(down)); }catch(e){ down.length=0; } }
-    const R=CL_LIST[cur], curDone = R ? await cloudFollowCur(R, otherOwned(R), now) : false;
+    const gone=cloudGoneSync();
+    const R=CL_LIST[cur], curDone = gone.cur || (R&&!R.del ? await cloudFollowCur(R, otherOwned(R), now) : false);
     if (down.length&&!curDone){ const n=down.filter(k=>k.startsWith('ev:')).length; if(n) toast(`📥 ${n} event${n===1?'o aggiornato':'i aggiornati'} dall’archivio`); }
     CLA.news=Object.keys(CL_LIST).filter(k=>k.startsWith('ev:')&&!skip[k]&&['behind','remote'].includes(ckState(k,CL_LIST[k]))).length;
     save();
-    if (down.length){ if($('#cloudList')){ cloudRows(); renderCloud(); } else if($('#modal .evhead')) openEvents(); }
+    if (down.length||gone.n){ if($('#cloudList')){ cloudRows(); renderCloud(); } else if($('#modal .evhead')) openEvents(); }
+    if (gone.n) render();
     updOwnBar(); updCloudBtn();
   } finally { CLA.syncing=false; if(CLA.again){ CLA.again=false; cloudAutoSoon(); } }
 }
@@ -2255,12 +2323,114 @@ async function cloudFollowCur(R, otherOwned, now){
   }
   return true;
 }
+/* ---- cancellazioni condivise ----
+   Chi elimina "per tutti" lascia nell'archivio una traccia (del:true, chi, quando).
+   Qui l'elemento si toglie da solo se non ci sono modifiche non salvate e non lo gestisco io;
+   altrimenti avviso e si sceglie: eliminarlo anche qui o tenerlo e ripristinarlo nell'archivio. */
+function cloudDropOK(k){
+  if (!CL()[k]) return false;                               // mai sincronizzato qui: non lo tocco
+  if (ckLocal(k)!=='synced') return false;                  // modifiche non salvate
+  if (k==='ev:'+S.id && isMine(ownerOf(S))) return false;   // lo gestisco io
+  return true;
+}
+function localDrop(k){
+  const [t,id]=k.split(':');
+  delete CL()[k]; delete CLA.clash[k]; delete CSKIP()[k];
+  if (t==='ev'){
+    delete DB.events[id];
+    if (id===S.id){ const rest=Object.values(DB.events); S=hydrate(rest.length?rest.sort((a,b)=>(b.event.data||'').localeCompare(a.event.data||''))[0]:defaults()); openT.clear(); }
+  } else if (t==='ch'){ delete CH()[id]; if (DB.champSel===id) DB.champSel=null; }
+  save();
+}
+const goneName = (k,R) => { const o=ckObj(k); return o ? ckName(k,R) : ((R.meta||{}).name||(k.startsWith('ch:')?'Campionato':'Evento senza nome')); };
+const goneWhat = k => k.startsWith('ch:') ? 'il campionato' : 'l’evento';
+function cloudGoneSync(){
+  const out={n:0,cur:false}, cur='ev:'+S.id, dropped=[], ask=[];
+  Object.keys(CL_LIST).forEach(k=>{
+    const R=CL_LIST[k]; if (!R.del||!ckObj(k)) return;
+    const it={k, name:goneName(k,R), by:R.by||'un collega'};
+    if (cloudDropOK(k)){ if (k===cur) out.cur=it.cur=true; localDrop(k); out.n++; dropped.push(it); }
+    else if (CLA.noticed[k]!=='del'+R.ver){ CLA.noticed[k]='del'+R.ver; if (k===cur) out.cur=true; ask.push(it); }
+  });
+  if (!dropped.length&&!ask.length) return out;
+  // un solo avviso: prima ciò che va deciso, poi ciò che è già stato tolto
+  const q=s=>'“'+esc(s)+'”', who=l=>[...new Set(l.map(x=>x.by))].map(esc).join(', ');
+  const dTxt = !dropped.length ? '' : dropped.length===1
+      ? `<b>${esc(dropped[0].by)}</b> ha eliminato ${goneWhat(dropped[0].k)} ${q(dropped[0].name)}: l’ho tolto anche da qui${dropped[0].cur&&S.event.nome?' (ora sei su '+q(S.event.nome)+')':''}.`
+      : `Eliminati da <b>${who(dropped)}</b>: ${dropped.map(x=>q(x.name)).join(', ')}. Li ho tolti anche da qui${dropped.some(x=>x.cur)&&S.event.nome?' (ora sei su '+q(S.event.nome)+')':''}.`;
+  if (ask.length){
+    const x=ask[0], more=ask.length>1?` Altri ${ask.length-1} da decidere nell’archivio ☁️.`:'';
+    notice('🗑',`<b>${esc(x.by)}</b> ha eliminato ${goneWhat(x.k)} ${q(x.name)} dall’archivio.<small>${cloudGoneWhy(x.k)} Lo elimino anche qui o lo tieni?${more}${dTxt?'<br>'+dTxt:''}</small>`,'warn',true,
+      [['🗑 Elimina anche qui',`cloudDropLocal('${x.k}')`],['⬆️ Tienilo e ripristinalo',`cloudRestore('${x.k}')`]]);
+  } else notice('🗑',dTxt,out.cur?'warn':'',out.cur);
+  return out;
+}
+function cloudGoneWhy(k){
+  if (!CL()[k]) return 'Qui non era mai stato sincronizzato.';
+  if (ckLocal(k)!=='synced') return 'Qui ci sono modifiche non salvate.';
+  if (k==='ev:'+S.id&&isMine(ownerOf(S))) return 'Lo stai gestendo tu.';
+  return '';
+}
+function cloudGoneAsk(k){
+  const R=CL_LIST[k]; if(!R) return;
+  modal(`<h2>🗑 Eliminato dall’archivio</h2>
+   <p><b>${esc(R.by||'Un collega')}</b> ha eliminato ${goneWhat(k)} <b>“${esc(goneName(k,R))}”</b>${R.at?' ('+esc(fmtAt(R.at))+')':''}. ${cloudGoneWhy(k)}</p>
+   <div class="row"><button class="btn" onclick="closeModal();cloudDropLocal('${k}')">🗑 Elimina anche qui</button><button class="btn sec" onclick="closeModal();cloudRestore('${k}')">⬆️ Tienilo e ripristinalo</button></div>
+   <p class="hint">“Ripristina” lo rimette nell’archivio con la versione di questo dispositivo: gli altri lo ritrovano al prossimo aggiornamento.</p>`);
+}
+function cloudDropLocal(k){
+  localDrop(k); render(); toast('Eliminato anche da qui');
+  if ($('#cloudList')) openCloud(); else if ($('#modal .evhead')) openEvents();
+  updCloudBtn();
+}
+async function cloudRestore(k){
+  if (!ckObj(k)) return;
+  if (!needName()) return;
+  try{ await cloudPut([ckItem(k,true)]); }catch(err){ return cloudErr(err); }
+  delete CL_LIST[k]; toast('Ripristinato nell’archivio ☁️'); updCloudBtn();
+  if ($('#cloudList')) openCloud(); else cloudSync(true);
+}
+/* elimina nell'archivio (con traccia). true se lo script è aggiornato e gli altri lo toglieranno */
+async function cloudDelRemote(k){
+  const d=await gsPost({ action:'dbDel', k, by:cloudName() });
+  if (CL_LIST[k]) CL_LIST[k]={ k, del:true, ver:d.ver, by:cloudName(), at:new Date().toISOString(), meta:{} };
+  return !!d.tomb;
+}
+function cloudOldScript(){
+  modal(`<h2>🗑 Eliminato dall’archivio</h2><p>Fatto. Però lo script Google è di una versione precedente: gli altri dispositivi <b>non</b> lo toglieranno da soli.</p><p>Aggiorna lo script (una volta sola) perché le prossime cancellazioni arrivino a tutti.</p><button class="btn sec sm" onclick="cloudHelp()">🛠️ Come aggiornare lo script</button>`);
+}
+/* scelta: solo da qui o per tutti */
+let DEL_BUSY=false;
+function delAsk(k,title,localTxt,allTxt){
+  const o=ckObj(k), own=k.startsWith('ev:')?ownerOf(o):null, other=own&&!isMine(own);
+  modal(`<h2>🗑 ${title}</h2>
+   <p>È nell’archivio condiviso: lo elimino per tutti o solo da questo dispositivo?</p>
+   <div class="row" id="delBtns">
+     ${other?'':`<button class="btn" onclick="delDo('${k}',true)">🗑 Elimina per tutti</button>`}
+     <button class="btn sec" onclick="delDo('${k}',false)">📱 Solo da questo dispositivo</button>
+     <button class="btn ghost" onclick="closeModal()">Annulla</button></div>
+   ${other?`<p class="note warn">Lo gestisce <b>${esc(own.by||'un collega')}</b>: per eliminarlo per tutti chiedi a lui, oppure prendi tu la gestione.</p>`:''}
+   <p class="hint"><b>Per tutti</b>: ${allTxt} Chi lo ha aperto con modifiche non salvate potrà tenerlo.<br><b>Solo da qui</b>: ${localTxt}</p>`);
+}
+async function delDo(k,all){
+  if (DEL_BUSY) return;
+  const [t,id]=k.split(':');
+  if (!all){ closeModal(); if(t==='ev') evDelLocal(id,true); else champDelLocal(id,true); return; }
+  if (!needName()) return;
+  DEL_BUSY=true; const b=$('#delBtns'); if(b) b.innerHTML='<button class="btn" disabled>⏳ Elimino…</button>';
+  let ok;
+  try{ ok=await cloudDelRemote(k); }catch(err){ DEL_BUSY=false; return cloudErr(err); }
+  DEL_BUSY=false; closeModal();
+  if (t==='ev') evDelLocal(id,false); else champDelLocal(id,false);
+  delete CL_LIST[k];
+  if (!ok) cloudOldScript(); else toast('Eliminato per tutti 🗑');
+}
 const cloudLive = () => cloudSync();
 CLA.noticed={};
 setInterval(()=>{ if(document.hidden||!gsReady()) return; CLA.tick=(CLA.tick||0)+1; if(cloudRO()||CLA.tick%3===0) cloudSync(); },20000);
 function setCloudPull(on){ gsConf().pull=!!on; gsSave(); if(on) cloudSync(); updCloudBtn(); }
 /* in sola lettura i comandi che modificano l'evento non partono */
-const RO_OK=/^(copyText|shareText|sharePoster|shareChamp|downloadPoster|downloadChamp|openWhatsApp|go|sub|jumpT|toggleT|openHelp|openMenu|openEvents|openCloud|cloudBtnClick|cloudTake|closeModal|champPlayer|openChamp|setStyle|setFmt|startTimer|pauseTimer|stopTimer|addTimer|exportJSON|switchEvent|S\.tab|DB\.champSel)\b/;
+const RO_OK=/^(relSend|copyText|shareText|sharePoster|shareChamp|downloadPoster|downloadChamp|openWhatsApp|go|sub|jumpT|toggleT|openHelp|openMenu|openEvents|openCloud|cloudBtnClick|cloudTake|closeModal|champPlayer|openChamp|setStyle|setFmt|startTimer|pauseTimer|stopTimer|addTimer|exportJSON|switchEvent|S\.tab|DB\.champSel)\b/;
 document.addEventListener('click',ev=>{
   if (S.tab==='campionato'||!cloudRO()) return;
   const el=ev.target.closest('[onclick]'); if(!el||!el.closest('#app')) return;
@@ -2288,9 +2458,9 @@ async function cloudResolve(k,how){
   if (CL_REST.length){ const r=CL_REST.shift(); cloudConflict(r,CL_REST); }
 }
 /* finestra dell'archivio */
-let CL_ROWS=[], CL_LIST={};
+var CL_ROWS=[], CL_LIST={};
 const CL_ST = { synced:['ok','✅ Aggiornato'], ahead:['up','⬆️ Modifiche da salvare'], local:['up','📱 Solo su questo dispositivo'],
-  gone:['up','🗑 Tolto dall’archivio'], remote:['down','⬇️ Solo nell’archivio'], behind:['down','⬇️ Novità da scaricare'], clash:['warn','⚠️ Modificato sia qui sia nell’archivio'] };
+  gone:['up','🗑 Tolto dall’archivio'], deleted:['warn','🗑 Eliminato'], remote:['down','⬇️ Solo nell’archivio'], behind:['down','⬇️ Novità da scaricare'], clash:['warn','⚠️ Modificato sia qui sia nell’archivio'] };
 async function openCloud(){
   if (!gsReady()) return openGoogle();
   if (!$('#cloudList')) modal(`<h2>☁️ Archivio condiviso</h2><div id="cloudList"><p class="hint">Leggo l’archivio…</p></div>`);
@@ -2312,12 +2482,13 @@ function cloudRow(x){
   const info = ev ? [date?fmtDateShort(date):'', o?(FORMATS[o.event.tipo]||{}).label:(FORMATS[m.tipo]||{}).label].filter(Boolean).join(' · ') : (o?o.sponsor:m.sponsor)||'';
   const btn = ['remote','behind'].includes(x.st) ? `<button class="btn sm" onclick="cloudDo('${x.k}','down')">⬇️ Scarica</button>`
     : ['ahead','local','gone'].includes(x.st) ? `<button class="btn sm" onclick="cloudDo('${x.k}','up')">⬆️ Salva</button>`
-    : x.st==='clash' ? `<button class="btn sm" onclick="cloudConflict(CL_LIST['${x.k}'])">⚠️ Scegli</button>` : '';
+    : x.st==='clash' ? `<button class="btn sm" onclick="cloudConflict(CL_LIST['${x.k}'])">⚠️ Scegli</button>`
+    : x.st==='deleted' ? `<button class="btn sm" onclick="cloudGoneAsk('${x.k}')">🗑 Scegli</button>` : '';
   const open = ev&&o&&id!==S.id ? `<button class="btn ghost sm" onclick="switchEvent('${id}')">Apri</button>` : ev&&id===S.id ? '<span class="pill ok">Aperto</span>' : '';
   return `<div class="clrow"><div class="cli"><b>${ev?'':'🏆 '}${esc(ckName(x.k,x.R))}</b>
      <small>${esc(info)}${m.owner?' · ✋ '+esc(m.owner):''}</small>
-     <small><span class="clst ${cls}">${lab}</span>${x.R?` ${x.st==='behind'||x.st==='remote'||x.st==='clash'?'salvato':'·'} ${x.R.by?'da '+esc(x.R.by)+' ':''}${esc(fmtAt(x.R.at))}`:''}</small></div>
-    <div class="eva">${btn}${open}${x.R?`<button class="btn ghost sm" title="Togli dall’archivio" onclick="cloudDel('${x.k}')">🗑</button>`:''}</div></div>`;
+     <small><span class="clst ${cls}">${lab}</span>${x.R?` ${x.st==='deleted'?'da':x.st==='behind'||x.st==='remote'||x.st==='clash'?'salvato':'·'} ${x.R.by?(x.st==='deleted'?'':'da ')+esc(x.R.by)+' ':''}${esc(fmtAt(x.R.at))}`:''}</small></div>
+    <div class="eva">${btn}${open}${x.R&&!x.R.del?`<button class="btn ghost sm" title="Togli dall’archivio" onclick="cloudDel('${x.k}')">🗑</button>`:''}</div></div>`;
 }
 function renderCloud(){
   const box=$('#cloudList'); if(!box) return;
@@ -2334,7 +2505,7 @@ function renderCloud(){
    ${chs.length?`<div class="evsec">Campionati</div>${chs.map(cloudRow).join('')}`:''}
    <label class="chk" style="margin-top:10px;padding-top:0;align-items:flex-start;gap:8px;font-weight:400"><input type="checkbox" style="margin-top:3px" ${cloudAutoOn()?'checked':''} onchange="setCloudAuto(this.checked)"> <span><b>Salvataggio automatico</b> su questo dispositivo: gli eventi già nell’archivio si salvano da soli dopo ogni modifica; senza rete, appena torna.</span></label>
    <label class="chk" style="margin-top:6px;padding-top:0;align-items:flex-start;gap:8px;font-weight:400"><input type="checkbox" style="margin-top:3px" ${cloudPullOn()?'checked':''} onchange="setCloudPull(this.checked)"> <span><b>Ricevi gli aggiornamenti da solo</b>: ogni minuto (ogni 20 secondi in diretta) scarico le modifiche dei colleghi. Se cambia l’evento che hai aperto, ti avviso.${CLA.live?' Ultimo controllo alle '+CLA.live+'.':''}</span></label>
-   <p class="hint">La prima volta un evento si condivide con ☁️ in alto (o “Salva”). Il pallino di ☁️ dice lo stato: 🟢 salvato, 🟠 da salvare, 🔴 da scegliere, 🔵 novità dai colleghi. Chi gestisce la serata tocca <b>✋ Prendo in gestione</b> in cima all’evento: gli altri lo vedono in diretta, in sola lettura. Senza gestore, se due persone modificano lo stesso evento, chi salva per secondo sceglie quale versione tenere.</p>`;
+   <p class="hint">La prima volta un evento si condivide con ☁️ in alto (o “Salva”). Il pallino di ☁️ dice lo stato: 🟢 salvato, 🟠 da salvare, 🔴 da scegliere, 🔵 novità dai colleghi. Chi gestisce la serata tocca <b>✋ Prendo in gestione</b> in cima all’evento: gli altri lo vedono in diretta, in sola lettura. Senza gestore, se due persone modificano lo stesso evento, chi salva per secondo sceglie quale versione tenere. Un evento eliminato <b>per tutti</b> sparisce anche dagli altri dispositivi.</p>`;
 }
 async function cloudDo(k,dir){
   try{
@@ -2356,9 +2527,14 @@ async function cloudAll(dir){
   render(); openCloud();
 }
 async function cloudDel(k){
-  if (!confirm(`Togliere “${ckName(k,CL_LIST[k])}” dall’archivio condiviso?\nIl file va nel cestino del Google Drive dello script. Chi l’ha già scaricato lo tiene sul suo dispositivo.`)) return;
-  try{ await gsPost({ action:'dbDel', k }); }catch(err){ return cloudErr(err); }
-  delete CL()[k]; save(); toast('Tolto dall’archivio'); openCloud();
+  const o=ckObj(k);
+  if (!confirm(`Eliminare “${ckName(k,CL_LIST[k])}” per tutti?\nLo tolgo dall’archivio condiviso (il file va nel cestino del Google Drive dello script)${o?' e da questo dispositivo':''}; gli altri lo vedranno sparire al prossimo aggiornamento.`)) return;
+  if (!needName()) return;
+  let ok; try{ ok=await cloudDelRemote(k); }catch(err){ return cloudErr(err); }
+  if (o) localDrop(k); else { delete CL()[k]; save(); }
+  delete CL_LIST[k]; render();
+  if (!ok) return cloudOldScript();
+  toast('Eliminato per tutti 🗑'); openCloud();
 }
 
 /* ---- doppioni ---- */
@@ -2500,9 +2676,14 @@ function openChamp(cid){ if(cid) DB.champSel=cid; go('campionato'); }
 function newChamp(){ const c=champNew(); CH()[c.id]=c; DB.champSel=c.id; save(); closeModal(); go('campionato'); toast('Campionato creato: completa le impostazioni'); }
 function deleteChamp(cid){
   const C=CH()[cid]; if(!C) return;
+  if (CL()['ch:'+cid]&&gsReady()) return delAsk('ch:'+cid,`Eliminare il campionato “${esc(C.nome)}”?`,
+    'nell’archivio resta e non lo riscarico da solo. Le tappe restano come eventi normali.', 'lo tolgo dall’archivio e dagli altri dispositivi. Le tappe restano come eventi normali.');
   if (!confirm(`Eliminare il campionato “${C.nome}”? Le tappe restano come eventi normali, senza classifica di campionato.`)) return;
+  champDelLocal(cid,true);
+}
+function champDelLocal(cid,skip){
   allEvents().forEach(s=>{ if(s.champ&&s.champ.id===cid){ s.champ=null; if(s!==S) DB.events[s.id]=s; } });
-  if (CL()['ch:'+cid]){ CSKIP()['ch:'+cid]=1; delete CL()['ch:'+cid]; }
+  if (CL()['ch:'+cid]){ if(skip) CSKIP()['ch:'+cid]=1; delete CL()['ch:'+cid]; }
   delete CH()[cid]; DB.champSel=null; save(); render(); toast('Campionato eliminato');
 }
 function setCS(el){
@@ -2804,9 +2985,16 @@ function duplicateEvent(id){
 }
 function deleteEvent(id){
   const s=id===S.id?S:DB.events[id]; if(!s) return;
-  if (!confirm(`Eliminare l’evento “${s.event.nome||'senza nome'}” del ${fmtDateShort(s.event.data)}? ${CL()['ev:'+id]?'Lo tolgo solo da questo dispositivo: nell’archivio condiviso resta (e non lo riscarico da solo).':'Iscritti e risultati andranno persi (non si può annullare).'}`)) return;
-  if (CL()['ev:'+id]) CSKIP()['ev:'+id]=1;
-  delete DB.events[id]; delete CL()['ev:'+id];
+  const k='ev:'+id, nm=`l’evento “${esc(s.event.nome||'senza nome')}” del ${fmtDateShort(s.event.data)}`;
+  if (CL()[k]&&gsReady()) return delAsk(k,'Eliminare '+nm+'?',
+    'nell’archivio resta e non lo riscarico da solo.', 'lo tolgo dall’archivio e sparisce anche dagli altri dispositivi al prossimo aggiornamento.');
+  if (!confirm(`Eliminare l’evento “${s.event.nome||'senza nome'}” del ${fmtDateShort(s.event.data)}? ${CL()[k]?'Lo tolgo solo da questo dispositivo: nell’archivio condiviso resta (e non lo riscarico da solo).':'Iscritti e risultati andranno persi (non si può annullare).'}`)) return;
+  evDelLocal(id,!!CL()[k]);
+}
+function evDelLocal(id,skip){
+  const k='ev:'+id;
+  if (skip) CSKIP()[k]=1;
+  delete DB.events[id]; delete CL()[k];
   if (id===S.id){ const rest=Object.values(DB.events); S=hydrate(rest.length?rest.sort((a,b)=>(b.event.data||'').localeCompare(a.event.data||''))[0]:defaults()); openT.clear(); }
   save(); render(); openEvents(); toast('Evento eliminato');
 }
@@ -2954,7 +3142,7 @@ function doPost(e) {
     const b = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     if (b.key !== KEY) res = { ok: false, error: 'Chiave non valida: ricopia il codice dello script dal tool.' };
     else if (b.action === 'dbPut') res = dbPut(b.items || [], String(b.by || '').slice(0, 40));
-    else if (b.action === 'dbDel') res = dbDel(String(b.k || ''));
+    else if (b.action === 'dbDel') res = dbDel(String(b.k || ''), String(b.by || '').slice(0, 40));
     else res = { ok: false, error: 'Azione sconosciuta' };
   } catch (err) {
     res = { ok: false, error: String((err && err.message) || err) };
@@ -2988,6 +3176,14 @@ function dbSaveIndex(folder, idx) {
   else idx.file = folder.createFile('indice.json', s, 'application/json');
 }
 
+function dbPrune(idx) {
+  const lim = Date.now() - 90 * 24 * 3600 * 1000;
+  Object.keys(idx.data).forEach(function (k) {
+    const m = idx.data[k];
+    if (m.del && new Date(m.at).getTime() < lim) delete idx.data[k];
+  });
+}
+
 function dbRead(m) {
   return JSON.parse(DriveApp.getFileById(m.file).getBlob().getDataAsString());
 }
@@ -2998,7 +3194,7 @@ function dbList() {
     ok: true,
     items: Object.keys(idx).map(function (k) {
       const m = idx[k];
-      return { k: k, ver: m.ver, by: m.by, at: m.at, meta: m.meta || {} };
+      return { k: k, ver: m.ver, by: m.by, at: m.at, del: !!m.del, meta: m.meta || {} };
     })
   };
 }
@@ -3007,7 +3203,7 @@ function dbGet(keys) {
   const idx = dbIndex(dbFolder()).data, out = {};
   String(keys || '').split(',').filter(String).forEach(function (k) {
     const m = idx[k];
-    if (!m) return;
+    if (!m || m.del) return;
     try { out[k] = { ver: m.ver, by: m.by, at: m.at, data: dbRead(m) }; } catch (err) {}
   });
   return { ok: true, items: out };
@@ -3029,12 +3225,12 @@ function dbPut(items, by) {
         if (cur) { try { old = dbRead(cur); } catch (err) {} }
         data = { roles: Object.assign({}, old.roles || {}, (data && data.roles) || {}), logo: (data && data.logo) || old.logo || null };
       } else if (!it.force && (cur ? cur.ver : 0) !== (+it.base || 0)) {
-        res[k] = { ok: false, conflict: true, ver: cur ? cur.ver : 0, by: cur ? cur.by : '', at: cur ? cur.at : '' };
+        res[k] = { ok: false, conflict: true, del: !!(cur && cur.del), ver: cur ? cur.ver : 0, by: cur ? cur.by : '', at: cur ? cur.at : '' };
         return;
       }
       const s = JSON.stringify(data);
       let file = null;
-      if (cur) {
+      if (cur && !cur.del) {
         try { file = DriveApp.getFileById(cur.file); if (file.isTrashed()) file = null; } catch (err) { file = null; }
       }
       if (file) file.setContent(s);
@@ -3043,6 +3239,7 @@ function dbPut(items, by) {
       idx.data[k] = { ver: ver, by: by, at: now, file: file.getId(), meta: it.meta || {} };
       res[k] = { ok: true, ver: ver, at: now };
     });
+    dbPrune(idx);
     dbSaveIndex(folder, idx);
     return { ok: true, items: res };
   } finally {
@@ -3050,17 +3247,21 @@ function dbPut(items, by) {
   }
 }
 
-function dbDel(k) {
+/* Eliminazione: il file va nel cestino e nell'indice resta una traccia (chi e quando),
+ * così gli altri dispositivi tolgono l'elemento anche da loro. Le tracce si cancellano dopo 90 giorni. */
+function dbDel(k, by) {
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
     const folder = dbFolder(), idx = dbIndex(folder), m = idx.data[k];
-    if (m) {
+    if (m && !m.del) {
       try { DriveApp.getFileById(m.file).setTrashed(true); } catch (err) {}
-      delete idx.data[k];
+      const mm = m.meta || {};
+      idx.data[k] = { ver: m.ver + 1, by: by, at: new Date().toISOString(), del: true, meta: { name: mm.name || '', date: mm.date || '' } };
+      dbPrune(idx);
       dbSaveIndex(folder, idx);
     }
-    return { ok: true };
+    return { ok: true, tomb: true, ver: idx.data[k] ? idx.data[k].ver : 0 };
   } finally {
     lock.releaseLock();
   }
