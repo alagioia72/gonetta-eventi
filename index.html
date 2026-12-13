@@ -628,8 +628,8 @@ function launchMsg(extra){
   const e=E(), f=F(), L=[];
   const CL=champLaunchLines();
   L.push(`🎾 *${(e.nome||'EVENTO PADEL').toUpperCase()}* 🎾`); if (CL) L.push(CL.head); L.push('');
-  L.push(`📅 ${cap(fmtDateLong(e.data))}`);
-  L.push(`⏰ ${e.ora} – ${addMin(e.ora,+e.durata)} (${durLabel(e.durata)})`);
+  L.push(`📅 *${cap(fmtDateLong(e.data))}*`);
+  L.push(`⏰ *${e.ora} – ${addMin(e.ora,+e.durata)}* (${durLabel(e.durata)})`);
   if (e.luogo) L.push(`📍 ${e.luogo}`);
   L.push('');
   L.push(`🏆 Formula: *${f.label}*`);
