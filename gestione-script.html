@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Gonetta · Gestione script Google</title>
+<style>
+:root{--navy:#314E81;--dark:#202550;--lime:#D7FC69;--bg:#F1F4FA;--ink:#2E2E2E;--muted:#696D92;--line:#DDE3E9;--red:#b3261e;--ok:#2d7a1f}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(160deg,var(--dark),var(--navy));color:#fff;padding:22px 18px}
+header h1{margin:0;font-size:21px} header p{margin:4px 0 0;opacity:.85;font-size:14px}
+main{max-width:760px;margin:0 auto;padding:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 16px}
+.card h2{margin:0 0 6px;font-size:18px;color:var(--dark)}
+.hint{color:var(--muted);font-size:13.5px}
+ol{padding-left:20px;margin:10px 0} ol li{margin:0 0 10px}
+label{display:block;font-weight:700;font-size:13px;margin:10px 0 4px}
+input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.btn{border:0;border-radius:999px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;background:var(--lime);color:var(--dark)}
+.btn.sec{background:var(--navy);color:#fff} .btn.ghost{background:#fff;border:1px solid var(--line);color:var(--dark)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.note{background:#fff8e1;border:1px solid #f0d48a;border-radius:10px;padding:10px 12px;font-size:14px;margin:10px 0}
+.note.ok{background:#eef8e9;border-color:#b9dfa8} .note.err{background:#fdecea;border-color:#f3b8b3}
+code{background:#eef1f7;padding:1px 5px;border-radius:5px;word-break:break-all}
+.tabs{display:flex;gap:8px;margin:0 0 14px}
+.tabs button{flex:1}
+.tabs .btn:not(.on){background:#fff;border:1px solid var(--line);color:var(--muted)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:9px 16px;border-radius:999px;font-weight:700;display:none}
+</style>
+</head>
+<body>
+<header><h1>🛠️ Gestione script Google</h1><p>Pagina riservata al titolare dello script del tool “Gonetta Padel · Eventi”.</p></header>
+<main>
+<div class="tabs"><button class="btn on" id="tNew" onclick="tab('new')">✨ Crea lo script (prima volta)</button><button class="btn" id="tUpd" onclick="tab('upd')">🔄 Aggiorna lo script</button></div>
+
+<section class="card" id="pNew">
+  <h2>✨ Crea lo script</h2>
+  <p class="hint">Si fa <b>una volta sola</b> per tutto il team, con l’account Google che userai per gli eventi (moduli di iscrizione e archivio nel suo Drive). Se lo script esiste già, non rifarlo: usa “Aggiorna lo script”.</p>
+  <div id="newWarn"></div>
+  <ol>
+    <li>Apri <b>script.google.com</b> e premi <b>Nuovo progetto</b>. In alto rinominalo “Gonetta iscrizioni”.</li>
+    <li>Cancella il codice che c’è e incolla questo: <button class="btn" onclick="copy(code(NEWKEY))">📋 Copia codice script</button><br><span class="hint">Contiene già la tua <b>chiave principale</b> (generata ora per te). Poi salva (icona del dischetto).</span></li>
+    <li>Nella barra in alto scegli la funzione <b>autorizza</b> e premi <b>Esegui</b>. Google chiede i permessi: scegli il tuo account, poi <b>Avanzate → Vai a Gonetta iscrizioni (non sicuro) → Consenti</b>. È normale: lo script è tuo e Google non l’ha “verificato”.</li>
+    <li>Premi <b>Esegui il deployment → Nuovo deployment</b>. Come tipo (rotellina) scegli <b>App web</b>. Esegui come: <b>Me</b>. Chi ha accesso: <b>Chiunque</b>. Premi <b>Esegui il deployment</b>.</li>
+    <li>Copia l’<b>URL dell’app web</b> (finisce con <code>/exec</code>), incollalo qui sotto e premi <b>Prova</b>.</li>
+  </ol>
+  <label for="url">URL dell’app web</label>
+  <input id="url" type="url" placeholder="https://script.google.com/macros/s/…/exec">
+  <label for="nome">Il tuo nome (comparirà negli inviti che manderai)</label>
+  <input id="nome" type="text" maxlength="30" placeholder="es. Alessandro">
+  <div class="row"><button class="btn sec" onclick="prova()">✅ Prova</button></div>
+  <div id="newOut"></div>
+</section>
+
+<section class="card" id="pUpd" style="display:none">
+  <h2>🔄 Aggiorna lo script</h2>
+  <p class="hint">Quando una nuova versione del tool lo richiede. Lo fa solo il titolare, sull’account Google dove lo script è stato creato. Inviti, chiavi e URL restano gli stessi.</p>
+  <div id="updKey"></div>
+  <ol>
+    <li>Copia il codice aggiornato: <button class="btn" id="updCopy" onclick="copy(code(UPDKEY))">📋 Copia codice script</button></li>
+    <li>Su <b>script.google.com</b> apri il progetto “Gonetta iscrizioni”, cancella tutto il codice, incolla quello nuovo e salva (icona del dischetto).</li>
+    <li>Nella barra in alto scegli la funzione <b>autorizza</b> e premi <b>Esegui</b> (se Google chiede permessi: <b>Avanzate → Vai a Gonetta iscrizioni → Consenti</b>).</li>
+    <li><b>Esegui il deployment → Gestisci deployment</b> → matita ✏️ → Versione: <b>Nuova versione</b> → <b>Esegui il deployment</b>. L’URL non cambia.</li>
+  </ol>
+</section>
+<p class="hint" style="text-align:center">🔒 Il codice copiato contiene la chiave principale: incollalo solo nello script, non mandarlo a nessuno.</p>
+</main>
+<div id="toast"></div>
+<script type="text/plain" id="gsCode">
+/**
+ * Gonetta Go · Modulo iscrizioni eventi padel
+ * Script Google (Apps Script) usato dal tool "Gonetta Padel · Eventi":
+ *  - crea il modulo Google di iscrizione di un evento (nome e cognome, più il compagno/a se a coppie);
+ *  - legge le iscrizioni ricevute, che il tool importa controllando i doppioni;
+ *  - tiene l'archivio condiviso di eventi e campionati (cartella "Gonetta DB" nel tuo Drive).
+ * Installazione e aggiornamento: pagina "Gestione script Google" (gestione-script.html). Copia il codice da lì: contiene già la chiave giusta.
+ */
+const KEY = '__CHIAVE__';   // chiave principale del titolare
+
+function doGet(e) {
+  const p = (e && e.parameter) || {};
+  let res;
+  try {
+    const me = who(p.key, p.by);
+    if (!me) res = { ok: false, error: 'Chiave non valida: il tuo accesso non è attivo. Chiedi un nuovo invito all’amministratore.' };
+    else if (p.action === 'ping') res = { ok: true, me: me };
+    else if (p.action === 'create' && me.role === 'staff') res = { ok: false, error: 'Permesso negato: lo Staff non crea i moduli di iscrizione.' };
+    else if (p.action === 'create') res = createForm(p);
+    else if (p.action === 'list') res = listResponses(p.id);
+    else if (p.action === 'dbList') { res = dbList(); res.me = me; }
+    else if (p.action === 'dbGet') res = dbGet(p.keys);
+    else res = { ok: false, error: 'Azione sconosciuta' };
+  } catch (err) {
+    res = { ok: false, error: String((err && err.message) || err) };
+  }
+  const json = JSON.stringify(res);
+  if (p.cb && /^[\w$.]+$/.test(p.cb)) {
+    return ContentService.createTextOutput(p.cb + '(' + json + ')').setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);
+}
+
+function createForm(p) {
+  const couples = p.couples === '1';
+  const form = FormApp.create(p.title || 'Iscrizione evento padel');
+  form.setDescription(p.desc || '')
+      .setConfirmationMessage('Iscrizione ricevuta! Ci vediamo in campo 🎾')
+      .setShowLinkToRespondAgain(false)
+      .setAllowResponseEdits(false)
+      .setCollectEmail(false)
+      .setAcceptingResponses(true);
+  if (couples) form.addSectionHeaderItem().setTitle('La tua coppia').setHelpText('Basta una sola iscrizione per coppia.');
+  form.addTextItem().setTitle('Nome').setRequired(true);
+  form.addTextItem().setTitle('Cognome').setRequired(true);
+  if (couples) {
+    form.addTextItem().setTitle('Nome del compagno/a').setRequired(true);
+    form.addTextItem().setTitle('Cognome del compagno/a').setRequired(true);
+  }
+  if (p.role === '1') {
+    form.addMultipleChoiceItem().setTitle('Lato in campo')
+        .setHelpText('Serve per formare le coppie: a ogni turno cambi compagno ma, se possibile, giochi sempre nel tuo lato.')
+        .setChoiceValues(['Destra', 'Sinistra', 'Indifferente']).setRequired(false);
+  }
+  try { if (typeof form.setPublished === 'function') form.setPublished(true); } catch (err) {}
+  let url = form.getPublishedUrl();
+  try { url = form.shortenFormUrl(url); } catch (err) {}
+  return { ok: true, id: form.getId(), url: url, edit: form.getEditUrl() };
+}
+
+function listResponses(id) {
+  if (!id) return { ok: false, error: 'Modulo non indicato' };
+  const form = FormApp.openById(id);
+  const responses = form.getResponses().map(function (r) {
+    const m = {};
+    r.getItemResponses().forEach(function (ir) { m[ir.getItem().getTitle()] = String(ir.getResponse() || '').trim(); });
+    return {
+      t: r.getTimestamp().getTime(),
+      a: ((m['Nome'] || '') + ' ' + (m['Cognome'] || '')).trim(),
+      b: ((m['Nome del compagno/a'] || '') + ' ' + (m['Cognome del compagno/a'] || '')).trim(),
+      lato: m['Lato in campo'] || ''
+    };
+  });
+  return { ok: true, title: form.getTitle(), accepting: form.isAcceptingResponses(), responses: responses };
+}
+
+/* ---------- Archivio condiviso: eventi e campionati del tool ----------
+ * Ogni evento/campionato è un file JSON nella cartella "Gonetta DB" del tuo Google Drive.
+ * Il file "indice.json" tiene, per ognuno, la versione, chi l'ha salvato e quando:
+ * chi salva sopra una versione cambiata nel frattempo riceve un conflitto e sceglie nel tool cosa tenere.
+ * Dopo aver incollato il codice la prima volta: scegli la funzione "autorizza" qui sopra e premi Esegui. */
+function autorizza() {
+  const f = dbFolder();
+  Logger.log('Archivio pronto: cartella "' + f.getName() + '" nel tuo Google Drive.');
+}
+
+/* ---------- Team: chiavi personali e ruoli ----------
+ * Ognuno ha la sua chiave (link di invito). Ruoli: admin (gestisce il team, elimina tutto),
+ * org (crea e gestisce gli eventi, elimina i propri), staff (vede tutto e inserisce i risultati).
+ * La chiave principale (titolare dello script) è sempre amministratore; si può cambiare dal tool. */
+const ROLES = ['admin', 'org', 'staff'];
+function teamProps() { return PropertiesService.getScriptProperties(); }
+function members() { try { return JSON.parse(teamProps().getProperty('MEMBERS') || '{}'); } catch (err) { return {}; } }
+function saveMembers(m) { teamProps().setProperty('MEMBERS', JSON.stringify(m)); }
+function masterKey() { return teamProps().getProperty('MASTER') || KEY; }
+function newKey() { return Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '').slice(0, 8); }
+function who(k, by) {
+  k = String(k || '');
+  if (!k) return null;
+  if (k === masterKey()) return { id: 'owner', name: String(by || '').slice(0, 40) || 'Titolare', role: 'admin', owner: true };
+  const m = members()[k];
+  return m ? { id: m.id, name: m.name, role: m.role } : null;
+}
+function teamList(me) {
+  const m = members();
+  return { ok: true, me: me, members: Object.keys(m).map(function (k) { const x = m[k]; return { id: x.id, name: x.name, role: x.role, at: x.at, key: k }; }) };
+}
+function teamAdd(name, role) {
+  name = name.trim().slice(0, 30);
+  if (!name) return { ok: false, error: 'Scrivi il nome' };
+  if (ROLES.indexOf(role) < 0) return { ok: false, error: 'Ruolo non valido' };
+  const lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try {
+    const m = members(), k = newKey(), id = 'm' + Utilities.getUuid().replace(/-/g, '').slice(0, 8);
+    m[k] = { id: id, name: name, role: role, at: new Date().toISOString() };
+    saveMembers(m);
+    return { ok: true, id: id, key: k };
+  } finally { lock.releaseLock(); }
+}
+function teamSet(id, role) {
+  if (ROLES.indexOf(role) < 0) return { ok: false, error: 'Ruolo non valido' };
+  const lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try {
+    const m = members(); let found = false;
+    Object.keys(m).forEach(function (k) { if (m[k].id === id) { m[k].role = role; found = true; } });
+    if (!found) return { ok: false, error: 'Membro non trovato' };
+    saveMembers(m); return { ok: true };
+  } finally { lock.releaseLock(); }
+}
+function teamDel(id, me) {
+  if (id === me.id) return { ok: false, error: 'Non puoi revocare il tuo stesso accesso' };
+  const lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try {
+    const m = members();
+    Object.keys(m).forEach(function (k) { if (m[k].id === id) delete m[k]; });
+    saveMembers(m); return { ok: true };
+  } finally { lock.releaseLock(); }
+}
+function teamRotate(me) {
+  if (!me.owner) return { ok: false, error: 'Solo il titolare (chiave principale) può cambiarla' };
+  const k = newKey();
+  teamProps().setProperty('MASTER', k);
+  return { ok: true, key: k };
+}
+/* Staff: può cambiare iscritti, risultati e svolgimento della serata, non le impostazioni dell'evento */
+const STAFF_FIELDS = ['playersText', 'players', 'matches', 'gen', 'final', 'owner', 'rel'];
+function canon(v) {
+  if (Array.isArray(v)) return '[' + v.map(canon).join(',') + ']';
+  if (v && typeof v === 'object') return '{' + Object.keys(v).sort().filter(function (k) { return v[k] !== undefined; }).map(function (k) { return JSON.stringify(k) + ':' + canon(v[k]); }).join(',') + '}';
+  return JSON.stringify(v === undefined ? null : v);
+}
+function staffOK(a, b) {
+  a = a || {}; b = b || {};
+  const keys = {}; Object.keys(a).concat(Object.keys(b)).forEach(function (k) { keys[k] = 1; });
+  return Object.keys(keys).every(function (k) { return STAFF_FIELDS.indexOf(k) >= 0 || canon(a[k]) === canon(b[k]); });
+}
+
+function doPost(e) {
+  let res;
+  try {
+    const b = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    const me = who(b.key, b.by);
+    if (!me) res = { ok: false, error: 'Chiave non valida: il tuo accesso non è attivo. Chiedi un nuovo invito all’amministratore.' };
+    else if (b.action === 'dbPut') res = dbPut(b.items || [], me);
+    else if (b.action === 'dbDel') res = dbDel(String(b.k || ''), me);
+    else if (/^team/.test(b.action) && me.role !== 'admin') res = { ok: false, error: 'Permesso negato: solo un amministratore gestisce il team.' };
+    else if (b.action === 'teamList') res = teamList(me);
+    else if (b.action === 'teamAdd') res = teamAdd(String(b.name || ''), String(b.role || ''));
+    else if (b.action === 'teamSet') res = teamSet(String(b.id || ''), String(b.role || ''));
+    else if (b.action === 'teamDel') res = teamDel(String(b.id || ''), me);
+    else if (b.action === 'teamRotate') res = teamRotate(me);
+    else res = { ok: false, error: 'Azione sconosciuta' };
+  } catch (err) {
+    res = { ok: false, error: String((err && err.message) || err) };
+  }
+  return ContentService.createTextOutput(JSON.stringify(res)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function dbFolder() {
+  const pr = PropertiesService.getScriptProperties();
+  const id = pr.getProperty('DB_FOLDER');
+  if (id) {
+    try { const f = DriveApp.getFolderById(id); if (!f.isTrashed()) return f; } catch (err) {}
+  }
+  const f = DriveApp.createFolder('Gonetta DB (archivio eventi)');
+  pr.setProperty('DB_FOLDER', f.getId());
+  return f;
+}
+
+function dbIndex(folder) {
+  const it = folder.getFilesByName('indice.json');
+  if (it.hasNext()) {
+    const f = it.next();
+    return { file: f, data: JSON.parse(f.getBlob().getDataAsString() || '{}') };
+  }
+  return { file: null, data: {} };
+}
+
+function dbSaveIndex(folder, idx) {
+  const s = JSON.stringify(idx.data);
+  if (idx.file) idx.file.setContent(s);
+  else idx.file = folder.createFile('indice.json', s, 'application/json');
+}
+
+function dbPrune(idx) {
+  const lim = Date.now() - 90 * 24 * 3600 * 1000;
+  Object.keys(idx.data).forEach(function (k) {
+    const m = idx.data[k];
+    if (m.del && new Date(m.at).getTime() < lim) delete idx.data[k];
+  });
+}
+
+function dbRead(m) {
+  return JSON.parse(DriveApp.getFileById(m.file).getBlob().getDataAsString());
+}
+
+function dbList() {
+  const idx = dbIndex(dbFolder()).data;
+  return {
+    ok: true,
+    items: Object.keys(idx).map(function (k) {
+      const m = idx[k];
+      return { k: k, ver: m.ver, by: m.by, at: m.at, del: !!m.del, own: m.own || '', meta: m.meta || {} };
+    })
+  };
+}
+
+function dbGet(keys) {
+  const idx = dbIndex(dbFolder()).data, out = {};
+  String(keys || '').split(',').filter(String).forEach(function (k) {
+    const m = idx[k];
+    if (!m || m.del) return;
+    try { out[k] = { ver: m.ver, by: m.by, at: m.at, data: dbRead(m) }; } catch (err) {}
+  });
+  return { ok: true, items: out };
+}
+
+function dbPut(items, me) {
+  const by = me.name;
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const folder = dbFolder(), idx = dbIndex(folder), res = {}, now = new Date().toISOString();
+    items.forEach(function (it) {
+      const k = String(it.k || '');
+      if (!/^(ev|ch|common):[\w-]+$/.test(k)) { res[k] = { ok: false, error: 'Elemento non valido' }; return; }
+      const cur = idx.data[k];
+      let data = it.data;
+      if (me.role === 'staff' && k !== 'common:main') {
+        let ok = false;
+        if (k.indexOf('ev:') === 0 && cur && !cur.del) { try { ok = staffOK(dbRead(cur), data); } catch (err) { ok = false; } }
+        if (!ok) { res[k] = { ok: false, denied: true, error: k.indexOf('ch:') === 0 ? 'Lo Staff non modifica i campionati' : (cur && !cur.del ? 'Lo Staff può cambiare solo iscritti e risultati, non i dati dell’evento' : 'Lo Staff non può aggiungere eventi all’archivio') }; return; }
+      }
+      if (k === 'common:main') {
+        // dati comuni a tutti (lati dei giocatori, logo): si uniscono, senza conflitti
+        let old = {};
+        if (cur) { try { old = dbRead(cur); } catch (err) {} }
+        data = { roles: Object.assign({}, old.roles || {}, (data && data.roles) || {}), logo: (data && data.logo) || old.logo || null };
+      } else if (!it.force && (cur ? cur.ver : 0) !== (+it.base || 0)) {
+        res[k] = { ok: false, conflict: true, del: !!(cur && cur.del), ver: cur ? cur.ver : 0, by: cur ? cur.by : '', at: cur ? cur.at : '' };
+        return;
+      }
+      const s = JSON.stringify(data);
+      let file = null;
+      if (cur && !cur.del) {
+        try { file = DriveApp.getFileById(cur.file); if (file.isTrashed()) file = null; } catch (err) { file = null; }
+      }
+      if (file) file.setContent(s);
+      else file = folder.createFile(k.replace(':', '_') + '.json', s, 'application/json');
+      const ver = (cur ? cur.ver : 0) + 1;
+      idx.data[k] = { ver: ver, by: by, at: now, file: file.getId(), own: cur && !cur.del && cur.own ? cur.own : me.id, meta: it.meta || {} };
+      res[k] = { ok: true, ver: ver, at: now };
+    });
+    dbPrune(idx);
+    dbSaveIndex(folder, idx);
+    return { ok: true, items: res };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/* Eliminazione: il file va nel cestino e nell'indice resta una traccia (chi e quando),
+ * così gli altri dispositivi tolgono l'elemento anche da loro. Le tracce si cancellano dopo 90 giorni. */
+function dbDel(k, me) {
+  const by = me.name;
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const folder = dbFolder(), idx = dbIndex(folder), m = idx.data[k];
+    if (m && !m.del && !(me.role === 'admin' || (me.role === 'org' && m.own === me.id)))
+      return { ok: false, denied: true, error: me.role === 'staff' ? 'Lo Staff non può eliminare' : 'Puoi eliminare per tutti solo ciò che hai creato tu: chiedi a un amministratore' };
+    if (m && !m.del) {
+      try { DriveApp.getFileById(m.file).setTrashed(true); } catch (err) {}
+      const mm = m.meta || {};
+      idx.data[k] = { ver: m.ver + 1, by: by, at: new Date().toISOString(), del: true, meta: { name: mm.name || '', date: mm.date || '' } };
+      dbPrune(idx);
+      dbSaveIndex(folder, idx);
+    }
+    return { ok: true, tomb: true, ver: idx.data[k] ? idx.data[k].ver : 0 };
+  } finally {
+    lock.releaseLock();
+  }
+}
+</script>
+<script>
+const $=q=>document.querySelector(q);
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SLS='gonettaSetup_v1', GLS='gonettaGoogle_v1', HEX=/^[0-9a-f]{8,64}$/;
+const load=k=>{ try{ return JSON.parse(localStorage.getItem(k))||null; }catch(e){ return null; } };
+function genKey(){ const a=new Uint8Array(12); crypto.getRandomValues(a); return Array.from(a,b=>b.toString(16).padStart(2,'0')).join(''); }
+const b64e=t=>btoa(unescape(encodeURIComponent(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+function toast(t){ const el=$('#toast'); el.textContent=t; el.style.display='block'; clearTimeout(toast.t); toast.t=setTimeout(()=>el.style.display='none',2200); }
+async function copy(t){ if(!t) return; try{ await navigator.clipboard.writeText(t); }catch(e){ const a=document.createElement('textarea'); a.value=t; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); } toast('Copiato ✅'); }
+const code=k=>k&&HEX.test(k) ? $('#gsCode').textContent.trim().replace('__CHIAVE__',k)+'\n' : (toast('Manca la chiave principale'),'');
+function tab(w){ $('#pNew').style.display=w==='new'?'':'none'; $('#pUpd').style.display=w==='upd'?'':'none'; $('#tNew').classList.toggle('on',w==='new'); $('#tUpd').classList.toggle('on',w==='upd'); }
+
+/* chiave per un nuovo script: resta la stessa se ricarichi la pagina a metà */
+const SET=load(SLS)||{}; if(!SET.key){ SET.key=genKey(); try{ localStorage.setItem(SLS,JSON.stringify(SET)); }catch(e){} }
+const NEWKEY=SET.key;
+/* il tool, se aperto su questo dispositivo dallo stesso sito, sa già la chiave del titolare */
+const TOOL=load(GLS), TOOLOWN=TOOL&&TOOL.url&&HEX.test(TOOL.key||'')&&(!TOOL.me||TOOL.me.owner);
+let UPDKEY=TOOLOWN?TOOL.key:'';
+if (TOOL&&TOOL.url) $('#newWarn').innerHTML='<p class="note">⚠️ Su questo dispositivo il tool è già collegato a uno script. Se lo script esiste già, <b>non crearne uno nuovo</b>: usa “Aggiorna lo script”.</p>';
+function updKeyBox(){
+  $('#updKey').innerHTML = TOOLOWN
+    ? '<p class="note ok">✅ Chiave principale presa dal tool di questo dispositivo (sei il titolare).</p>'
+    : `<p class="note">Su questo dispositivo il tool non è collegato come titolare. Incolla la <b>chiave principale</b>: nel tool del titolare apri ☰ → Collegamento e team → 👥 Gestisci il team → 🔒 Chiave principale → <b>Copia chiave principale</b>.</p>
+       <input id="keyIn" type="text" placeholder="Chiave principale" oninput="UPDKEY=this.value.trim().toLowerCase();$('#updCopy').disabled=!HEX.test(UPDKEY)">`;
+  $('#updCopy').disabled=!HEX.test(UPDKEY);
+}
+updKeyBox();
+if (TOOL&&TOOL.url) tab('upd');
+
+/* prova del nuovo script (JSONP, come il tool) */
+function ping(url,key){
+  return new Promise((res,rej)=>{
+    const cb='cb'+Date.now(), s=document.createElement('script');
+    const done=()=>{ clearTimeout(t); delete window[cb]; s.remove(); };
+    const t=setTimeout(()=>{ done(); rej(new Error('Google non risponde: controlla l’URL e la connessione.')); },30000);
+    window[cb]=d=>{ done(); d&&d.ok?res(d):rej(new Error((d&&d.error)||'Errore sconosciuto')); };
+    s.onerror=()=>{ done(); rej(new Error('Impossibile contattare lo script: l’URL deve finire con /exec e l’accesso deve essere “Chiunque”.')); };
+    s.src=url+(url.includes('?')?'&':'?')+new URLSearchParams({action:'ping',key,cb});
+    document.head.appendChild(s);
+  });
+}
+async function prova(){
+  const url=$('#url').value.trim(), nome=$('#nome').value.trim(), out=$('#newOut');
+  if (!/^https:\/\/script\.google(usercontent)?\.com\/.+/.test(url)) return out.innerHTML='<p class="note err">L’URL deve iniziare con https://script.google.com/…</p>';
+  if (!nome) return out.innerHTML='<p class="note err">Scrivi il tuo nome.</p>';
+  out.innerHTML='<p class="hint">Provo il collegamento…</p>';
+  try{ await ping(url,NEWKEY); }
+  catch(err){ return out.innerHTML='<p class="note err">⚠️ '+esc(err.message)+(/Chiave non valida/.test(err.message)?'<br>Il codice incollato nello script non è quello di questa pagina: copialo di nuovo, salva e fai <b>Nuova versione</b> del deployment.':'')+'</p>'; }
+  const c=b64e(JSON.stringify({u:url,k:NEWKEY,n:nome}));
+  const web=/^https?:$/.test(location.protocol), link=web?new URL('./',location.href).href+'#collega='+c:'';
+  out.innerHTML=`<p class="note ok">✅ <b>Lo script funziona!</b> Ora collega il tool come titolare: ${web?'apri il link qui sotto e premi “Collegati”.':'nel tool incolla questo codice nella schermata di accesso.'}</p>
+    <div class="row">${web?`<a class="btn sec" href="${esc(link)}">🎾 Apri il tool e collegati</a><button class="btn ghost" onclick="copy('${link}')">📋 Copia link</button>`:`<button class="btn sec" onclick="copy('${c}')">📋 Copia codice per il tool</button>`}</div>
+    <p class="hint">🔒 Questo link/codice contiene la chiave principale: usalo solo sui tuoi dispositivi. Al team manda gli <b>inviti personali</b> dal tool (👥 Gestisci il team).</p>`;
+  try{ localStorage.removeItem(SLS); }catch(e){}
+}
+</script>
+</body>
+</html>
