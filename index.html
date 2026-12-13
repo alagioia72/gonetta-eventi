@@ -39,6 +39,8 @@ header .evsw .car{position:absolute;right:9px;top:50%;transform:translateY(-50%)
 .geninfo b{color:var(--navy)}.geninfo a{font-size:13px;color:var(--muted)}
 .genbtns{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
 @media(max-width:560px){.genbtns{margin-left:0;width:100%}.genbtns .btn{flex:1}}
+.teambox{border:1.5px solid var(--line);border-radius:12px;background:#f6f8fd;padding:12px 14px;margin:12px 0}.teambox h3{margin:0 0 6px;font-size:16px;color:var(--navy)}
+.gsdet{margin-top:10px}.gsdet summary{cursor:pointer;font-weight:700;color:var(--navy)}
 #notice{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:1000;width:min(560px,calc(100% - 20px))}
 .ntc{display:flex;gap:12px;align-items:flex-start;background:#fff;border-left:6px solid var(--navy);border-radius:14px;box-shadow:0 10px 30px rgba(20,30,70,.28);padding:12px 12px 12px 14px;font-size:14.5px;animation:ntcIn .35s ease}
 .ntc.warn{border-left-color:#ff9f1a;background:#fffaf0}.ntc.ok{border-left-color:#8bc34a}
@@ -1945,11 +1947,62 @@ function gsCall(params){
   });
 }
 function gsCode(){ return $('#gsCode').textContent.trim().replace('__CHIAVE__',gsConf().key)+'\n'; }
+/* Lo script è uno per tutto il team: chi l'ha creato manda agli altri un link (o un codice)
+   con URL + chiave. La chiave è una password: va data solo agli organizzatori. */
+const b64e = t => btoa(unescape(encodeURIComponent(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d = t => decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/'))));
+function teamCode(){ const g=gsConf(); return b64e(JSON.stringify({u:g.url,k:g.key,n:cloudName()})); }
+const teamLinkOK = () => /^https?:$/.test(location.protocol);
+function teamLink(){ return location.origin+location.pathname+'#collega='+teamCode(); }
+function teamMsg(){
+  return teamLinkOK()
+    ? `🎾 Ti collego all’archivio eventi Gonetta: apri questo link (dal telefono o dal PC) e premi “Collegati”.\n${teamLink()}\n\n🔒 Il link contiene la chiave dell’archivio: non inoltrarlo fuori dal team.`
+    : `🎾 Codice per collegarti all’archivio eventi Gonetta: nel tool apri ☰ → Collegamento Google, incolla il codice in “Sei del team?” e premi Collegati.\n${teamCode()}\n\n🔒 Il codice contiene la chiave dell’archivio: non inoltrarlo fuori dal team.`;
+}
+function parseTeam(t){
+  t=String(t||'').trim(); const m=t.match(/collega=([\w-]+)/);
+  // va bene il link, il codice da solo o tutto il messaggio incollato
+  const cand = m ? [m[1]] : (t.match(/[\w-]{20,}/g)||[]);
+  for (const c of cand){ try{ const o=JSON.parse(b64d(c)); if (o&&/^https:\/\/script\.google(usercontent)?\.com\/.+/.test(o.u)&&/^[0-9a-f]{8,64}$/.test(o.k)) return o; }catch(e){} }
+  return null;
+}
+let JOIN_BUSY=false;
+async function gsJoin(t){
+  if (JOIN_BUSY) return;
+  const o=parseTeam(t), st=$('#gsJoinStat');
+  if (!o){ if(st) st.innerHTML='⚠️ Codice non valido: copialo di nuovo, per intero.'; else toast('Link non valido'); return; }
+  const g=gsConf();
+  if (g.url===o.u&&g.key===o.k){ closeModal(); toast('Sei già collegato all’archivio del team ✅'); return; }
+  if (g.url&&!confirm('Questo dispositivo è già collegato a uno script Google. Lo sostituisco con quello del team?')) return;
+  JOIN_BUSY=true; if(st) st.textContent='Mi collego…';
+  const old={url:g.url,key:g.key}; g.url=o.u; g.key=o.k;
+  try{ await gsCall({action:'ping'}); }
+  catch(err){ g.url=old.url; g.key=old.key; JOIN_BUSY=false;
+    const msg='⚠️ '+esc(err.message)+(/Chiave non valida/.test(err.message)?' Chiedi un link nuovo a chi gestisce lo script.':'');
+    if (st) st.innerHTML=msg; else modal('<h2>👥 Collegamento al team</h2><p>'+msg+'</p>'); return; }
+  JOIN_BUSY=false; gsSave(); closeModal();
+  needName();
+  render(); updCloudBtn();
+  toast('Collegato all’archivio del team ✅');
+  openCloud();
+}
+/* apertura dal link per il team: #collega=… */
+function checkJoinLink(){
+  const m=location.hash.match(/collega=([\w-]+)/); if (!m) return;
+  try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
+  const o=parseTeam(m[1]); if (!o) return toast('Link per il team non valido');
+  const g=gsConf(); if (g.url===o.u&&g.key===o.k) return toast('Sei già collegato all’archivio del team ✅');
+  modal(`<h2>👥 Unisciti al team</h2>
+   <p>${o.n?'<b>'+esc(o.n)+'</b> ti invita':'Sei invitato'} a usare l’<b>archivio condiviso</b> degli eventi Gonetta: vedrai gli eventi del team, potrai crearne e gestirne, e i moduli Google si creeranno con il suo script.</p>
+   ${g.url?'<p class="note warn" style="margin:0 0 10px">Questo dispositivo è già collegato a un altro script: verrà sostituito.</p>':''}
+   <div class="row"><button class="btn" onclick="gsJoin('${m[1]}')">✅ Collegati</button><button class="btn ghost" onclick="closeModal()">Non ora</button></div>
+   <div id="gsJoinStat" class="hint" style="margin-top:8px"></div>`);
+}
+setTimeout(checkJoinLink,600);
+window.addEventListener('hashchange',checkJoinLink);
 function openGoogle(){
   const g=gsConf();
-  modal(`<h2>Collegamento Google</h2>
-  <p class="hint" style="color:var(--ink)">Serve una sola volta. Uno script nel tuo account Google crea i moduli di iscrizione, legge gli iscritti e tiene l’archivio condiviso degli eventi. Il tool non vede mai il tuo account: parla solo con lo script.</p>
-  <ol class="gsteps">
+  const steps=`<ol class="gsteps">
    <li>Apri <b>script.google.com</b> con l’account Google che usi per gli eventi e premi <b>Nuovo progetto</b>. In alto rinominalo “Gonetta iscrizioni”.</li>
    <li>Cancella il codice che c’è e incolla quello dello script: <button class="btn sm" onclick="copyText(gsCode())">📋 Copia codice script</button><br><small>Contiene già la tua chiave segreta. Poi salva (icona del dischetto).</small></li>
    <li>Premi <b>Esegui il deployment → Nuovo deployment</b>. Come tipo (rotellina) scegli <b>App web</b>. Esegui come: <b>Me</b>. Chi ha accesso: <b>Chiunque</b>. Premi <b>Esegui il deployment</b>.</li>
@@ -1960,14 +2013,29 @@ function openGoogle(){
   <input id="gsUrl" type="url" value="${esc(g.url)}" placeholder="https://script.google.com/macros/s/…/exec">
   <div class="row" style="margin-top:10px"><button class="btn" onclick="gsTest()">✅ Salva e prova</button>${g.url?'<button class="btn ghost sm" onclick="gsReset()">Scollega</button>':''}</div>
   <div id="gsStat" class="hint" style="margin-top:8px">${g.url?'Collegamento salvato.':'Non ancora collegato.'}</div>
-  <p class="hint">Se in futuro aggiorni il codice dello script: <b>Esegui il deployment → Gestisci deployment</b> → matita → Versione: <b>Nuova versione</b>. L’URL resta lo stesso.</p>`);
+  <p class="hint">Se in futuro aggiorni il codice dello script: <b>Esegui il deployment → Gestisci deployment</b> → matita → Versione: <b>Nuova versione</b>. L’URL resta lo stesso.</p>`;
+  const team = g.url ? `<div class="teambox">
+     <h3>👥 Collega il team</h3>
+     <p class="hint" style="margin:0 0 8px">Lo script è uno per tutto il team. Manda ai colleghi ${teamLinkOK()?'questo link: lo aprono':'questo codice: lo incollano in “Sei del team?”'} e sono collegati, con la chiave giusta. Nessuno deve rifare lo script.</p>
+     <div class="row"><button class="btn sm" onclick="copyText(teamMsg())">📋 Copia ${teamLinkOK()?'link':'codice'} per il team</button><button class="btn sec sm" onclick="openWhatsApp(teamMsg())">💬 Invia su WhatsApp</button></div>
+     <p class="hint" style="margin:8px 0 0">🔒 Contiene la chiave dell’archivio: mandalo solo agli organizzatori, in privato.</p></div>`
+    : `<div class="teambox">
+     <h3>👥 Sei del team?</h3>
+     <p class="hint" style="margin:0 0 8px">Se un collega ha già creato lo script, non rifarlo: chiedigli il link per il team e aprilo, oppure incolla qui il codice che ti ha mandato.</p>
+     <div class="prezzorow"><input id="gsJoin" type="text" placeholder="Incolla il link o il codice"><button class="btn sm" onclick="gsJoin($('#gsJoin').value)">Collegati</button></div>
+     <div id="gsJoinStat" class="hint" style="margin-top:6px"></div></div>`;
+  modal(`<h2>Collegamento Google</h2>
+  <p class="hint" style="color:var(--ink)">Uno script nell’account Google di un organizzatore crea i moduli di iscrizione, legge gli iscritti e tiene l’archivio condiviso degli eventi. Il tool non vede mai l’account: parla solo con lo script.</p>
+  ${team}
+  ${g.url ? `<details class="gsdet"><summary>Impostazioni dello script</summary>${steps}</details>`
+           : `<h3 style="margin:14px 0 6px">Oppure crea lo script (una persona sola per tutto il team)</h3>${steps}`}`);
 }
 async function gsTest(){
   const v=($('#gsUrl').value||'').trim(), st=$('#gsStat');
   if (!/^https:\/\/script\.google(usercontent)?\.com\/.+/.test(v)){ st.innerHTML='⚠️ L’URL deve iniziare con https://script.google.com/…'; return; }
   gsConf().url=v; gsSave(); st.textContent='Provo il collegamento…';
-  try{ await gsCall({action:'ping'}); st.innerHTML='✅ <b>Collegato!</b> Ora nel Lancio puoi premere “Crea modulo Google”.'; if(S.tab==='lancio') render(); }
-  catch(err){ st.innerHTML='⚠️ '+esc(err.message); }
+  try{ await gsCall({action:'ping'}); st.innerHTML='✅ <b>Collegato!</b> Ora nel Lancio puoi premere “Crea modulo Google”.'; if(S.tab==='lancio') render(); updCloudBtn(); }
+  catch(err){ st.innerHTML='⚠️ '+esc(err.message)+(/Chiave non valida/.test(err.message)?'<br><b>Lo script è di un collega?</b> Non serve l’URL: chiedigli il <b>link per il team</b> (Collegamento Google → 👥 Collega il team) e aprilo, oppure incolla il suo codice in “Sei del team?”.':''); }
 }
 function gsReset(){ if(!confirm('Scollegare lo script Google da questo browser?')) return; gsConf().url=''; gsSave(); closeModal(); render(); toast('Collegamento rimosso'); }
 /* testo descrittivo del modulo (senza formattazione WhatsApp) */
