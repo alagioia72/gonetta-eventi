@@ -43,6 +43,7 @@ header .evsw .car{position:absolute;right:9px;top:50%;transform:translateY(-50%)
 .gsdet{margin-top:10px}.gsdet summary{cursor:pointer;font-weight:700;color:var(--navy)}
 #updbar .updbar{display:flex;gap:8px 12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--lime);color:var(--dark);padding:8px 14px;font-size:14px;box-shadow:0 2px 6px rgba(0,0,0,.12)}
 #updbar .ub{display:flex;gap:6px}#updbar .btn.sm{background:var(--dark);color:#fff;border-color:var(--dark)}#updbar .btn.ghost{background:transparent;color:var(--dark)}
+.teamadd{display:flex;gap:6px;flex-wrap:wrap}.teamadd input{flex:1;min-width:140px}.tmrole{width:auto;padding:6px 8px;font-size:13px}
 #notice{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:1000;width:min(560px,calc(100% - 20px))}
 .ntc{display:flex;gap:12px;align-items:flex-start;background:#fff;border-left:6px solid var(--navy);border-radius:14px;box-shadow:0 10px 30px rgba(20,30,70,.28);padding:12px 12px 12px 14px;font-size:14.5px;animation:ntcIn .35s ease}
 .ntc.warn{border-left-color:#ff9f1a;background:#fffaf0}.ntc.ok{border-left-color:#8bc34a}
@@ -339,7 +340,7 @@ label small{font-weight:600;text-transform:none;letter-spacing:0;color:var(--mut
    I dati sono salvati nel browser (localStorage).
    ========================================================= */
 /* versione dell'app: cambia a ogni consegna. Online l'app confronta la sua con quella pubblicata e invita ad aggiornare. */
-const APP_VER = '2026.12.13-1';
+const APP_VER = '2026.12.13-3';
 const LS = 'gonettaPadelEvento_v1';
 /* Logo Gonetta Go incorporato (da www.gonetta.it): funziona offline e non blocca il salvataggio del PNG */
 const LOGO_DATA = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPYAAABfCAYAAADbATruAAAACXBIWXMAAAsSAAALEgHS3X78AAAgAElEQVR4nO19CXBcV5nud+69vbe6W0vLuyVHNnYSKxYZEidMiJ3JTIAwvOgVDPNI8WLjoWbAxVRMDYFhql7F1LyimGQCChCxxtgwA8PkAfIE3ssKMnYSL0ksW8a7bMmLrKW1dKvVe9/z6tx7buuq1btaUrfcn6tL7rv16dv3O//+H0IpRQUVVLC4IJT7t/GG5HtKYBgVVFBSKGtiP/u2Z+Vb1ybfArC0BIZTQQUlg7ImdiRO/617JISRQPz5EhhOBRWUDMqW2N962/MRSukWgOKNq/6HAdxZAsOqoIKSQNkSOxynz7G/zPd3bjyMAX/8Vws/qgoqKA2UJbGffduzm1LaoN926MoEe7994UZVQQWlg7ILd/20e3TJjcnYDTZ2/XZCgNV2A/3E7dXLCDC4cCOsoIKFR9lJ7IFA/F+SSa3hqj9GzgyFv7QgA6ugghJCWUnsZ9/2NIdj8sl0+wkhcBoFbL+jZo1RJL3zO7oKKigdlJXEDsfkb2c+gsIflfFOf/C5+RpTBRWUIsqG2N845mGOsS3ZjmP6xztDgYe9Ifm++RlZBRWUHopG7BM3Qhvn6tt9//iILRaXd2c7jlkVMqWIyhRvXvX/GwBprsb0s1NjD83VtSuoIB0cOzu2O3Z2bM12g4r24L96ZeI3ndf9rluqDN+7zW1pb6oxXinWtSei9AkADTkcqoAR/KI30tDvi31muUP6XrHG8b3jI+sno/LnRILWtU6TC4CrkOs4dna4eGiuFUALACeAPgDML9AFoI2/OnztrXuLNf4KFgV28WekM9OXKZrElintDcdk59nxyJf3X/T2ff/4SO+B3skd/b5YQQ+/hufe8SyXZXlXrsczUse5P/DQNf93ZQr7bD5/38mx+qePDO966vBQlz8inzUJ5PGYjIZ6q/RGIddz7Oxo5QT+Jt/ECPwA/zsO4HEAlwE8AqBxNmMvJhw7O1pKZSw3K/hvsAnANi4c0qKYqiqbQbYwL3uMAt5wvOHYUOD5Lk/w+WqjeOD2WvM3bqkxvVRtESL5XDQQRzuXaHmAQqYEY6E4znnCP7jVbXo0n7NfOD1u7fXHWqksf4ITDAIhsEoEoTgF+1drlV7Ib0yqGgXgx/ztPl97qz6hht2/NsfOjl060hcE/gBo2oBLd/1OX3trxpk+A9jY2nztrR1pvleqSYgdP57jfckVL/naWwdyOdaxs4NN6h/P94vmqiU5dnZ8qIACpEO+9taL+Y6JY1fS/9Oap0UjNiHoSo6cyTJFWKYYiMlbhsPxLUcGA1huk/ZtqDF/d4PbdCTbNZ9923MfleVH8h0LG0dEprAZBLw9EPjkLdXGfzJJ2cNfbcc8D0Vl+VFKFVIkJhNBILBLAmIy5doAYcQ+nc+YuF2UjtQJ+Npb2/ixeX9v/jnsx36Sq/Z7OaG3cqI/6djZ8Sx7IHIhXArsZWPztbd2pdjHiL2N/1/77Fzh4uPTnKMHklTNrbp9TLvJidgA6nT3XH/N7dy0S7UNeYz9H/m49N9XP9avprg3nwaQN7G5hG7Vbdo+L8QGcCbTznhchj8OXIjK2/omotsOXp/0rnEYv7euxtTe4DKktMfDMfk7hQ+HIhCTYRJFnBwIdty10ppSlWx/d2TtZDT+eXbTKJ1pxxNBgNNIlMkiGJeVv0ZRgNMs5OtD0P8I2R6cXYUQ27Gzo4Ofd4I9YDrydjJpy9X9x/nDV4hq7eTXavG1tyYmSi7hGOk1U6I1DflTgk1mXCPo5eRimsW0h5aP//ECxsyw39femiAFnzinfQ6/flc+vhwOL7/XvZiaWBVi678D/25PFjh+cCKz+7+f/8YNzKxLpUGhmDb2E5vrz+VyHFPVwzEZY6GY87gn9OUXe7x9+06O9h6+Gtgx4I8n7IZn1PDWpkLHwwgYjlOIBLgwHt7kDcl/pu37afdY3TNHh3c9fWS4yx+JX6AUj6ckNSFwGQlMggBvJA5NI6m3iCz1LVepoanG2ix+Ips6zB+SE/l8X267a5NBa7JE5u81VW4TfwALAXu4OtLYeJ38s3ImdRIyaVW7uWTMF95cagj4/Smk1mC3fpLLcP1Cx6+B/Xb7kgRE2vEWO46d18NIZRmBqIzBQKzh0I3A8/vPj4/958nRjn/p7H80HI61MRWYpEwezQ7CTxycjAFRGb884fnV65cmHm1/x9MxHIwNy5R+k1KaduJQSS3AZRQxHJ4iNbtsvVXK63smqVApZ9hk+NpbW5KlVha08d0n0j1o/OHdx9/u4jZoPjjAj92U5nsUot5nBddEGn3trY15+ggGkjSXjODXfiCP6+/K0+RgmsJLeRyvQKdhtPFJU3v+HnHs7EjpYC12nLerUCkryzIAEa/1jD/yjjf0yAqjiFU2I9xVJtiskmLnylSV+OnAyKjwmVJ4AxFc94Zx2RfG5lorLJLgXOE0/XuNScRwKA4qAzJzgyVdTp0PCFwmAcssBlz2RxQzQncE3BbDsVnco6LDsbNjrU6FzDZxdHF7z8nV8UN5jGc3lxLs/C2OnR170/kKigWdv6Et30v62ltD/Pvmc07OE0e+mkkukj0NtvMJW/u8Np3vIKWtXWxiF5yfbZIEjE1EcMobwmhUhicmozsQxYrxIFaaDVjlMKHWZoDFIoHRLCarJGdEJCAQCBAKxzA4EUGvN4z+cAxjMRlxAEODfvzDhjqcHpjE/euqEfAEEVdUa3Yy1Ulj9TrVJhGr7Ab0TUQRisnTxsl4X2eTXs/z62UNW3F1PV0IYzzLQ5SP5NVfZ22exGYP53YuJbbwsEtvnppFLtjKTQXXzV6Ky+/1Nu50U8B8Gtwn4EznHS8qsQlBJ6X5OwiYg8ouErwx4McNTiSBZZER4HpUxvVoCCf9YawwSlhtMWCV04TaKiOsZgnhqIx+RmRfCFcnIxiMxjEha2KYKJMA88wfG/Tj/pUODI6HsLrKiEvesJJXHqeKiFdIbRCAOrOk7O+fjGBMp4JPfUeKGquYrw2pn/DSkbctQ8rsAa7G5ftZc4VWbk9v4p723jlKpJkT1b7MoE1sLUl+kV5+/50sXJh8/4tN7LOFFItVSQRXPUGcnYyqyd4cAv+/TAiCFLgSjiFCKcb8kzBevYDI0DWYHS5YG9Yh4nIjpshTgiqBKJKaUCDKB3RwNIT3L6/CoC+Ce90WjARjSuqpGpcmsEgESywSVjuMCqH7A/GUar/dILJj8/WI68mW0hvta2/dqstI0+LYfXqPawboHXn5JLX48/we2ljHubOui0uNHzt2dhTqMEsFvbeaTSC/L+K1yw3b+XOQ/NzoJ73tybZ+UYn9xbvrB546POTNJ6FEEAQYKMXhoUlMxOWZBxCCZRJBnQjI13rhOdeNt86ehNc3jngkDIPRCJfdjuUrG7C2+U7cddvtCJmr0DcZhS8WV5JlGLkZ0X9zeRyfv3MJLg8F8Z4aM4IeGXE5DrNBwKoqI1bYDYrHvscbQVyeSWqm9i+1KLcskOet0dttzDZtTEVW7uRhYR+N2Htz9LgOOHZ2aPc9W6afXvIXTEY2Lm7/dmphsExx1Vl8DguvHdAeZG6yXPS1txY0KZUTeOIO8528N5Uppgtvznim5qK6K6+HpdYkoPuGH5dDsamNzM41iGi2GfDe0Agsxw/izE++g4O/2IOuN34Hz+ANRAMByNEoIpOTGBkbw4ULZ3H4lRfx4nPP4Pz+n2P9aA8+ttyCDy+zY2OVCY1mA4IyxdnhIMyS6vFeajXAbZGwzmVGo9MIk0hwcTyMyRhN46QjcFsNB1LsyAh+w7+qO6boBNDN2NuzpBtqqt2BPDOgWpKlBn/YtOs5Z5sxlw5Mm9E92J3cN3AzINlplgy9o3TaM1V0YhNCciY2c5iFglEcGwkqKrZVFHCr1YDNQgTLLnSh75c/wcF/fx5HX38J16/0IRKYVNRrCCIzzJUXexsLh+EfH8f1wRvwh4Lw9F/FW6+9gl889y1cfP23aJE9+OQ6Fz640oE+bxguiwETwTia6y24rdaCBqdByVK7OhHBYDCuhOFSgTnW6qxS3uEKTMUxtUlhW55plLlAi5M60zmcdBIgp9huElJqAzxB4tPZTi4GuI2ZZ3pxeYJrQ1syRTm4Xe3lb1v1E/pcSOycnDeUELhNIo5e88MkEGw2E6wfvATvay/izZ/+AH94+Tc4f/4s/D6fEgpjDjZCBBBBhMCIrbwETnCivJgEH+y/jpOnTuD0pR6FiGIsjDde/x069u7D4Ntv4B5nBCaJYLnLiFqLiDU1RjgtEiYicfT6IordnS52zjZXW8R3Z3FvWnXkZnbpbn1xBfthCk0c4Wp8Kyf3N1nOuf6H5jnoP+YPwq58Qi/8XHBtYIYNzx+wfTPPzB1JSTyt+s/h92X7LDO3tGvpNY+U32cW13bptZpCJ29Oao3QrekKcPjYtd9RSxxSvk/RWyP965Hh+2RKD2Y6hpGUqeAIRvC7o2fQf+E8rvScx4jPh3BgElQJMstq+pjy0t7L6j72V1b/T/l2bT97EWUfc4lRhfDr1q3HxvXvwV2bboNvwo9VK5bgww/ehRXL1Oc+EKU4MxTEqZEQvBFZyQlXTezpcW6LJOBzd9atkYTZeZ6542mvTvpos672/gTf35Fv7JM/XG2c5Fo5qBbj3pdrppTueuMppOS0FE3dsWzM23ztrXmlFTl2duT7EFYVYmNn+BxmluQadUh37c4MUY0Hco2PZ7jOtDFm+bxPz0nPs6cOD824KAsnGUWiqNvxaBzWSAg/+sHPcO76NUwyezkeV4iqkJIRUkdUtYPCFIEp36ZNAHISsdn/ie44QrlqbZDw3uYWfPTPt+DRjz2AxlVuJfGFwR+RcXksglPDQYyE4koRiZIQw930bAgr7QY8urHawLT/Ytwnx86OpVy9Xco92yyhYoAnVhTj+lrNeCjXiqgifB7zaFdKPBcYc0VsJZmfKrFhAptI2AdhZCKCy2MhWASCU6+9iiPH3wWV4wlC0gSBqU5qy1NSm04nvHY8O1bJXKPx6efIumvIcUVTMLuqcffGZjz28Yfx4P0tqKm2wWw2KjZ3MMJUfoIb/hjOj4VwI6CGxGTlHhHc6bZ4H7zFPqv68goqmA/MSesgQRB6LSIaDIQo2WQnx0O4MBHGUFRGlLKibR9OnDmjxI8VG1kBUdJJqKD1OOIeAJZAouZ/qh3NmIRl2+Sp45lDTTtNuaayX1Y3sjRTxm1BgGCxYIV7Cdy1NYjG4vjK136E5g1r8eE/vxuwVePY1QllJFVGEVUWCTUuI8ZZLnswrmSg1VkKa65QQQXzjTkhthyOdp4Zj2w56w1iLCpjNM5tZQAfrLHgzY6DCEdjinpOVfaxwk6FyUSxjGWF7yzlU1XNuUs6oWoLnMlQSavY7SqhFbpTNVFFmxSY5iAYDKivdcPldOKeP2nG09//CS5fu4LX36jGlesD2PFYK44OBHHRH1G0jHqjqCSjVBkFuO1G1FQZ4bbl31yhggoWAkUn9jOd/Wte6B1vUfK0k7T85UYJgd4e9A4McmktqlKXiWMiJlRoJaRFkZgMCCVcNecXEijfrxKY6KW6QCBQdlWSOIap4FVOFywmMz54//vxg5/9Cpd6LgKxKIaDQfz65VdhMJqw5eGP4O3TIUxGZPSGopAIMyMEWEcCWG6S0OAw/pU3bHz1VrfpeuVpLU007elmMW57Usydxev9PTuai5kdV9IoCrH3nRyt84Tif2USyd9JorCJpXsnk5rx7C67iP968SjkuBq+Um1pcCIzgouYYm8BqrmgTgB61Zyp4gazBSajEVs234WXDx3GhZ4LqjedqBrB0EA/Xvr9AaxobMTtttU46gshyD3yAVkdVY1BxFhEfrjrsu/aa1fIibUO49O3ui0vNroMvkXzNJQpmvZ0t/IoQGumOHfTnm7wcKMScejZ0bxoc9ELdp795+lxy1V/9CMypZ9iaW0KQQUBS0Tg+6eG0R+JTzt+o80I4Ww3Dhw5BjkWS3ispznCEn+p6gjj/1fJKitOLL23O5vXnBFfkCTYrDbcfdsGZUJ5/dAfQOMx3XVkNcPcYsEdt96O//n3X8D3+8MIKNdTPeasGOWRehvuXuPCjUCUTzpq+NwiCftvrTZ/a0Od6dCyKimvfm4VzA5Ne7q1ksV8u56AhxjbenY0z0UW4IIjb2I/c3T4AZkqZWStlNIZs+MauwE/7BrEheBUREgUCP6bVcZ//OJX8AeCiodajRFTXbxaT25ZlcapyJ+z11xNNDFaLFi7bBmaVq3Ar199FTQWTfKaxxPVXeYqBx78i4fh3vqX+N1YEFGu9bPx/80aJ9w1FoyG1AkrRRKLt9ok/nxjreWH96yyziaJZdGiaU+3K1URTM+O5rwaLDbt6W7kUjfrAhI5gOUMtPbsaF5US0LlROxvv+OpD8Xkf0rXF0yPJocRv+wexlu+cGLr/S4zrrxxCMfPXVTi1SppValMuRquJ/b099MJnohhJ5M6OaGFUkgmI+ocDty3aSNeeOVVyNFI5oQWUYCr1o3HHv8yXqEOeGWqELtWIvjMhlpEDNKM+uxpNzNBdtK3wibt2Vhnef6Opeab1h7nKrLWXy0bCb28zqA1k4rMr7k3KZmng5/Lzuti5zft6daSObTPz9RDjn12y2Iid1pi/7BrxDoWijPJ/Hf5dEVZZjOg+6oPL/RPKPx1SQLulf341W9eQTAU5mo1naZO0zTknUn2KdVc25dONRdFETarBVs33YHfvvkWYsFA6oQWWVX5iWJzA8QgYX3z+3DPtp14eSyoEHulScTOO+pxLULT5pGngygKij2+0W1+sanGuOjtcU6o7dns3TQ40LOjOW0GGFe9tbRYll23N1cycm1hF3+lGteJnh3NiyaxZgaxnz46/HEqq3ZzIResNkvwjQfxo0vjSjPBD9da8O7Lr+H09Rs6IvJsMEp5lplW+5ykaiep5gkSczWdylMTQkI1V/3tMJnN2LxuLY5duICAdzyRhqodmy6hhUld0WrDf3/ss7i0YoPSuGG9VcLfvncpLvpmZ0KbJWH/7bXmb91WZ1509jgn9O5ZqMcZpaaO1Er75EIdX5zgbbp2wHp8umdH86JYeUUh9jPHPMvjcflrBc6y08Ba89plGT8644FJFNA4cgP/7+ARhMPhhENLL201tZymU82VY3JXzRmpWY32+qVLMDg+jiGPJ79cc2ViIKhfvQYP//1X8NpEDPc7zfjLjW6l60pRbjohXpdJ+PlDjc6vNLiksvbMZiBKH1ePEyqybl9j0otJyq3pwlFNe7pbuLq9PV97PMO49Ys3JMbcs6O5ZFZfmQ2UcNc/3FXX/9ThocZilMSxFEy7WVLiv3fYRPz+d2cQisWVDDMyFYhWJTVPOlGKNaA2MyQ8rqUmcVIe7sJU+IvvSZXQwrzYksGAuio7vMEQhsbG1M9ImdAyFQenyQktlMIzeB2X3zqAxj/ZghVVRqVHebHAnI6hOL13EZBaq0LSnpv9/H1nsexVPnF0cCldFFJDddjt5U44fcVYA9u2GGztRNkmIcUp/mekMBpF3OYwof/sRVyb8KtNAlncWldHLfBSS8pqqgkvySTaMTzVVCvVJNp5onoM258o2yRKKScLtYkGIywmEywGI64MDyc+SzlO+3zlWP5i40hZBipAjsRw/OBruEWehNsqIVhEYrPhf2C5vayb9HGJ93tOalY1tqZnRzNzfOVs9+YILZyVU9vmfMBDXcmNMxaFxE4Q+4nN9Z2zranVwNoR3WKQ8cdzl5QWQwJUEhONsPyvSiwBlCWWcJIqkjNBPJW0CsGFKYKqtdlq5po2EQiSEaLBAHdVFS4NDekIPZ2wGrmVSUJ3bUEQ+PupCWNifBTnfv8KGqotSleVYoAN222R9rUsM5ddFtTa57uXNO3ptjft6dba3+7nhN4+F1KOS9THuVNtrrSbRRnHntZogRDlJnrTH54bWLdPb/8ABgMh1hg4IR0TUplLaa1BgsDfU41oiX066a07nySkN58gmNQVRbirHOj1jPBtKonJNEILqmquk+Lafk2Ka9KbjYetPXb53CnEJydQvBo44v2zBscXi3a5ecTFv2keBPAZ7vX+NJfQc6m2zjnpuHo/mxU6ShLTUkqf2FzvferwUNtsOlUw51kwFIM/SiGJYqIpIOF2tWInMyIpDjPCa6WZVFeLPSg3htWmwJSnfcbV7YSnlibsbaK0A2YcdVksGPT5oGXAqWa7mltaeK65jHAsBl9cgsMkYCxVs8U8wCai9S7j11c7JU85Piy6TK+0jq48rpXsQNMnrxQj8SQf9Oqy1xZFPvmMXPEv3VO/+6nDQ9sLTNNDtZHgzcteVNksMBsMCMe19E7VY81ILTCPNF9xgya6fwvKO0ZUJc5MBR7eUnucEc1rLmjFImoyOLPVzQYJ46EwFN5p+xlhBX7+LHLNa2vr0eeLoooSGE0GRGZBboNA+u5vqMp7RYtSAPdMtxVCau5k01oSNRZA3LmOL2tq/v7Fkj+ergiEBfF/ne/FLAYBHm8Ex70RPGi3wWIwYDwc5fSFSm5GIp03XGYqOK+f1rzmApfaVDtOiXdPec251c41agFRWVaW4SluGag6CSxfuRoXfBGYAzFsbnQhKpOMywylA7Ma7l5i+aLLLBSlO8p8QueZbsuF1Fwaa1lnBeVDJMHJMs56djQX3YHGoTXPKMtJNxVSNjP80j31HSm8hRnB1F+rQPDuwCT6o3HEzSZUmYzTPN9TNjNJ2LYK9YhaWkl1XnP9cTTJPlcIrNnERECMeawzes2FRDNEJJxkQlavuWg0oX7pMtyIxNE9EcGN8aDiP8gXbDhOo3jg/att/2c+f9wiQvNMZ0zeYORr2tPNiH+ZtyIuhNT7eNfTLyRtn0t7u4U76IoWTltopH1MCSF5hWOsItDnCeL0ZETRYUcjMuqrnTpHmOr91ncWVZxfgsC95loIbLrXHMlec+4IY5JaECXEmGqs95oTvddcH2ITp3nWc/Gaq8RegquROIZicXQPBxWJTtK1MU0D9r3uX2n/TLk8FHroPNMnMjnKuP3969ksfczh4tlfyZPIpqY93UUnNx83FtsaYWmJ/cRmdy9P38t+EUa8mIzjwwGMcht0KBxHXY0TRBSnkZUSYZpU1rzmgibFhRy85ixmLUpKGeYMr3mCpDqPuM67rsXEhRy85kYWF6+rV0N2FPhjIIq+kfykNpsEVtoM+za4Tfk05y8laGTKVpihz+Lyco3vq1zyPpD0+gKXzKkiMIqU57Zu8nLFT+qIOGtwv4GSP77YqrsyNloghDxJKd2eLSPNIhKcvzGJ88FoYr2t/nAcKx02WCQJk3JUJQvvFqr6vLWqZpn/X/WaC5R7zYnqNYfea87Iz8ooldU25US/NM3u1rzm2nVpwnuu69Ci5IML3J7O7DW32+ygNicwoXa6ZY7A02NBLHGwmLnImxxmhkEg3q0NVZ+bxW+00JjRZjgFdnEia1ln2ezwhMrbtKd7V9IKInoyt6VI+/wxd8btmo2ji3/ubu43WBT54XpklD1PbHZ7s9k2rFbZPxnFqbGQ0rJXw0BUhs1hg81g0EloTXojo2pOSJqEFp68Ek/er0tomZK8U9Jb+Qt9Qkt21Zyp/kuWLMNoUsOIi6EYLnmCkITs6jjTQpprTF9fYheDef0qJQIu0bRJfQt3oqUCc2wxb3lOzjU92DlJ9nTieeOES5ba4HnpXUx6ZxhTSvBzevlk0rFYGy1kbY30pXvq2546PLQrVfiL8chAgD8OB3ApPJ0AzM6WWXqnxImiNfBXzwQSOeF0htdc7TxKeSSbKpKaSVsh0UKJO9UyeM35IKAJcs0LPrVPzug1Z4kqzHE2mPS9mFp+2hfGUocRVTZjRqltNwh9DzZVfT3bPS5hJJMm5VrMRQgR7eVE25fC861f1VOPBi7N25r2dHdwLaBX7wDTNXZo4R76rbrrfIFPKosSOfU8IwTbKZ25lCmTSB5fBH/0RxKNB/WYJBKcFjPoZFgt6FBi2YJKqiTVXFPOkThGJbXA9WM5sY1wRWO6Cp9IaElSzYkM3USiqeZaW2JVTddUc31CiyiJqHG7cSpJYjNci8RwaSSITTaj6qFP8d0lkWDzMuv/WGQPDbNxe4upuuqSXk7wiWMamO3LVe+9aRxzTi7Bt2Gqr1kmeHmV2FyFzkoCObdGeurwUIc+fKFovRQ40ufFMV/qcsZ7HSYEz/Wg8+I1XoNNE40WprqoyFMJJ+D7dKWZlB/Htsd1/c8S3VJSlIHq+6YVWgZqNJnwyU89hpfE6pSTllMS8dByO+qrTUjuvcDIvswqHfhUc/Wslo1ZaHCJN5ZiGPtn43DiRNWaDzZwUm/N0jnFxSeAx4t8W/qS1pvTl5j2aq9yc67lTOynjww3Ukova+9FAbjuCeLlgUkE0mRjrTFLWOUZxv89eRGxeDxBJMLJR5JIBR2JE4QHEs0RKK/b1pYAIrpzZN15hFIdcfWNG9I0cZg2DnW/zWrFX3/28/itb6bE1nCH3Yh7VjshScI0qc1WEX2kybmksdowlN/PUXpo2tO9N01TAujaEnWmevh1qrBLpw63JKnVuZC6UadStxYhpFYIyqpWO+f2wyz89dThIRa+eJJJ61BYxtmxcFpSM/RHZay1W2GSJGWhO6LZzKBZVXNM85prqrqaay7zhJgZXvOkXHOSUM55PinRMtwIt8nJ1P8JmeY1d1Y5MCkaeAZbapwNRLFqNIjGJbaEUGehv3VO47OLgdQcuzghU6UYb+IvpbYgBzVYj5RdQnWTwdY0E8FCoazi3Hn1FRcE8k1ZprsIIc4rIwGcD0UzHh9mNqvZCLMoYJJMWdGKYCSafTxlU0/ZwtyxRZhEndqXnGtOEkROn2tOeMqqlmuuVG7xfHDKc8iVoWl9zbmTrda9BJ5I5rxwFgU46w0rq4SwJYHY5eyS4L13pf0f87mvpQzeGFDrYLwB73IAAAmISURBVFKM4ow+bi+3aVJa1/Rw6yykcbJKDV33Fj1SdUptzFIbsa/cstLyIvYX73Z7nz4yvMvrj/z4rC+SqNxKC0oRNZpgYkkqCfc0TeSEq2er21N5zeWE9E3vNQd3lFHddQVNfuty0jWvueac03doIRS6mLeavGKvqYUnml5aa+gJxbB6JIQNK+yKw6zFbdlZbSm/fPBM4ATcyh1d2/MkuNZ9tJOHl7q0XHJO6FzTTk9wknbq7eBiE45PYnoToqscHW0FLRjw2AsXuw56w5tSOZWS0WI3YvDdMzjjGedM1jvOaKKJ4TTH2oy+4tA5zKYWA5i2yAA0O3t6h1PNlidJHU+TmyfqbXJRErDloQ/jXH3DtNh8Oiw1itiyrAq3LrWe2HZHzaJfQjZJXU4FjXgJu1tXGLI9B6l8QNcvretmWpqnWChoiZ9Tk9E2UJqcEZQSozEZFrsVZNSndhWFTuvOQzVXw1eM+EKCiJpqrsWeSQ5loEhSzZPLQCGrMWzirEYkxzmPFb0M+kL4VHPt/57D36pkwCV4pz6DLBXYBJCDlPfqrpVL1loFOaAgYougOTsSfDEZS2wWpelClDmiKCerwuT8VPNsCS2qG0xQE1qSykCVtBat3hqpE1qIymoIkgFwuIBgdlWcj1jJRBuPyMzRVK4VXEWDLgc7XddbzZveUSHy3CBvYv/r0eFH19lNW8bGQ0pcORvG4xTLLSaIRECEaKQUdOTmxc80H685+PbUCS3KUYKQskOLPqFFS2mZSmhRJwSrwwU/zb2C6xajiKXVFpwaDf3p+jrzfW6beGjBftEFBJfOu9Ko2vt1ZF60i+GVCvIi9nPveKyyTNvXuq24OhnBtRRZWTNAKUImE4wCQShOtHXu1GyvWanmZLpqntShRSYkEe7Sq+ZKNhpVve0kURBCphJaBBGO6hr4cuyUYhYI3uMyw26RlHZQb13z/+aj6511BIjlcHrZQ7fCRqquOxUyLxDyInYgRr/EVCu7ScSt1RZ4hicRysG5FDMalGaDQkyVppo5O9Xbu/iquUDp1PmJZNSpvuZE36FF68XGVHNCYXBWY2LGOsAzwUbRZBaxosaijkiW0TcRdfaMhD+7ttb0nZL5lecAGZbM6eNVWR2LrRSynJAzsduODS+nlCaaHDbUWtDrC+FCKAZk4UBABixWC7yRmK6kUgsxzZ1qjgRhBe5Em1LNkZg8pie0MG1cclYjnIOZUSMRrKuxwihNFcmF4hRvXg98e3W1aa9RgL+sn44UyEDofXwtrUXThaSckTOxozLa9e8NIsGGWiuGb/gxnkVtZWtNG6xmyL5J7uQSVCWbSdV5UM0TFVu5JLQwB5vLlXWyYhdfazWg3mWetllZRSQcw8kbgefft8L614vgGVGQhtB5L45XwfwgJ2I/c3T4PkrpjESC5dVmrPGGcTxNdZcGloFmMJsU8jISCQky83D1NNWcnzQHXvNcElrYapuwVbFODhnvyXKDgMZaK8QUPrZYnOLoYPAT62rNX3aahbJ/4LlTrE1H6D5ekFGxnUsUORE7LtOU9iLj4Tq3FddDUQxF0xNbWRHbYoJECGKEIK62C4dItf5hyao5zUE1l3UqeBbVnKeX6b3hUz3KtQxz9VzJ4UQoixrOyLzebkKN3Zj2GLbW11vX/C9+aK2juTR/+uzgYSt9ueQBLp0XXceRxYasxGYppJkyhWpsBqx3mDEyGkwf/mIcMpvUFBJClMRORm7WCUVAoaq5kGR3Z1HNkxJalMtqeeOJ3HQKi7MasSzEXmMSsarOmvEYtorIubHIxo2+2EdXOqQXMx5cguCNAzWfygleplmxn8sEGYn9jaPDNkppxtYxjCy31FnQ54/gSjh9hCcqiSAGETQ65auWtd4GGVXz+UtoYVc0OpwZM86sIgtvWZQVRbOl47J01M6+iZ8+urG6TiDlE/7SlWr28VUuKxK6zJCR2HGKvyCE5euqvmxCpkSnZlqyvy6LhDvdVmA4gBiVWwRCnIKispJEvxNWv7201oHQRICddkBQVHQtR1yTzDL/XMpbDk3llEPXaIH9P8bXxNb+UmW/jLisrnkd51Ja1hbIl+OQufRm3nGBHy/wXHJZcWxTwOlqkQFnqmZwMnOYmSXv8hpLVy459uyYwWAMpwZDD9+x1Pxf5fBocEm9jXcYbavY0OWJgopAMuGfDw1s5curKhB0Pbg/4DbjPTXGLyyts5Rsr6mvHbzRFaKpTQ+WjPLg6qoPbl5te2X+Rzb30LUgaq2kepY3CljXIjP+131LO02ScIB1EWEvFhZjL6NEIBslLK2z5NVVcr5hMIqNdqOI5FeVScItLtOBxUpqjmsANlZIXf4oqAgkG9gqIvo2SuA28+Ck0pihZMsar/lihnTdOswiwb0rynM1j1zRs6O5XBc1qCAJRZfYyLCKyFBI8R+VbN+okcnYilTbWbujJqfx2YZqQ+XBr6AsMCfEhmpbP5m8hEsoJmMiLC9EI7qcMBSM3ZPqOKva7ugrpTfiCipIjTkj9hdTrCLC1PHRoOL5vq0Uf4/Byejtyb5EttJJS535K9UWoSxX86jg5sScERt8FZHkJVo8gQj7c3cp3u2hUPwD+vd8+du+96+2fXfhRlVBBfljTokN1ZE2bXWH4YBSw12SdnYsLk9r38Ok9b3LF91qHhXcBJhzYj+x2d3JC+4VDAYUB1rJrZDRMxqp0b9XVvOwGA7cXm8+vHCjqqCCwjDnxEaS1B4OsQyw0pPYI4FYvf49K/T4wGp7RVpXUJaYF2Lz8BdLUVS6jIyFZNZCx15KN2woMOURZ9J6vcv01ZUOaWBhR1VBBYVhXogN1RH1TV5UgJESTFQZDEQf0v5vEon3T1fb/2VhR1RBBYVj3oj9xOb6RPjLozrQ3ldKv9tohL4fPBnlriXWnS5zJbxVQfli3ogNNfzFCgwODAVLLwONynIDU8EdBuHEvausPyuBIVVQQcGYV2JDVcl3DwZKSxU/PRReCV6C+oGVizsfvIKbA/NO7Cc213f6IvK+cIyWDLE9wVgjS0ZZYZP23+o2vV0CQ6qggllh3omtgu4eVZfPWVoKP9/gZLQFIN6tDVV/WwLDqaCCWWNBiP3E5vre3vEIq/ktiTjx1cnoP39snbNrWZW0WBarr+AmxwJJbODeVdaSyT7b4DJdu6XG+KESGEoFFRQFC0Zsjj8s9M943hM23LXcxpJnFtVi9RXc3Ch6z7Nyw3VfzL7CIS26pXgquLlx0xO7ggoWHQD8f1bhvFEILo1pAAAAAElFTkSuQmCC';
@@ -746,6 +747,7 @@ function parsePlayers(text, couples){
 }
 
 function generate(){
+  if (staffNo()) return;
   const f=F();
   const R=roster(), players=R.tit;   // le riserve non giocano
   if (!f.couples && players.length<4) return toast('Servono almeno 4 giocatori');
@@ -1050,8 +1052,9 @@ function render(){
   const tabs=[['lancio','1 · Lancio'],['gioco','2 · Gioco'],['finale','3 · Finale'],['campionato','🏆 Campionato']];
   $('#tabs').innerHTML=tabs.map(([k,l])=>`<button class="${S.tab===k?'on':''}" onclick="go('${k}')">${l}</button>`).join('');
   $('#app').className = 'wide';
-  $('#app').innerHTML = ownBar() + (S.tab==='lancio' ? viewLancio() : S.tab==='gioco' ? viewGioco() : S.tab==='campionato' ? viewCampionato() : viewFinale());
-  if (cloudRO()&&S.tab!=='campionato') $('#app').querySelectorAll('input,select,textarea').forEach(e=>e.disabled=true);
+  $('#app').innerHTML = ownBar() + staffBar() + (S.tab==='lancio' ? viewLancio() : S.tab==='gioco' ? viewGioco() : S.tab==='campionato' ? viewCampionato() : viewFinale());
+  if ((cloudRO()&&S.tab!=='campionato')||staffLock()) $('#app').querySelectorAll('input,select,textarea').forEach(e=>e.disabled=true);
+  else if (staffPart()) $('#app').querySelectorAll('.genbar input').forEach(e=>e.disabled=true);
   if (S.tab==='finale') drawPoster(); else if (S.tab==='campionato') drawChamp();
   renderTimer();
 }
@@ -1938,6 +1941,20 @@ function gsConf(){
 }
 function gsSave(){ try{ localStorage.setItem(GLS,JSON.stringify(GS_MEM)); }catch(e){} }
 const gsReady = () => !!gsConf().url;
+/* ---- ruoli ----
+   me = {id, name, role, owner} come lo dice lo script (chiave personale o chiave principale del titolare).
+   Senza "me" (script non ancora aggiornato) nessun limite: si comporta come prima. */
+const ROLE_LBL = { admin:'👑 Amministratore', org:'🎾 Organizzatore', staff:'📝 Staff' };
+const ROLE_TXT = { admin:'gestisce il team ed elimina qualsiasi evento', org:'crea e gestisce gli eventi, elimina quelli creati da lui', staff:'vede tutto e inserisce i risultati' };
+const myMe = () => gsReady() ? (gsConf().me||null) : null;
+const myRole = () => (myMe()||{}).role || 'admin';
+const isStaff = () => myRole()==='staff';
+const isMember = () => !!(myMe()&&!myMe().owner);
+function setMe(me){
+  const g=gsConf(), old=g.me;
+  g.me={ id:me.id, name:me.owner?(g.name||me.name):me.name, role:me.role, owner:!!me.owner }; gsSave();
+  if (old&&old.role!==me.role){ toast('Il tuo ruolo ora è: '+ROLE_LBL[me.role]); try{ render(); updCloudBtn(); }catch(e){} }
+}
 /* chiamata allo script (JSONP: funziona anche con il file aperto dal computer) */
 function gsCall(params){
   const g=gsConf(); if(!g.url) return Promise.reject(new Error('Collegamento Google non configurato'));
@@ -1945,7 +1962,7 @@ function gsCall(params){
     const cb='gsCb_'+uid(), s=document.createElement('script');
     const done=()=>{ clearTimeout(t); delete window[cb]; s.remove(); };
     const t=setTimeout(()=>{ done(); rej(new Error('Google non risponde: controlla l’URL dello script e la connessione.')); },30000);
-    window[cb]=d=>{ done(); d&&d.ok ? res(d) : rej(new Error((d&&d.error)||'Errore sconosciuto')); };
+    window[cb]=d=>{ done(); if (d&&d.me) setMe(d.me); d&&d.ok ? res(d) : rej(new Error((d&&d.error)||'Errore sconosciuto')); };
     s.onerror=()=>{ done(); rej(new Error('Impossibile contattare lo script Google: controlla l’URL (deve finire con /exec) e che l’accesso sia “Chiunque”.')); };
     s.src=g.url+(g.url.includes('?')?'&':'?')+new URLSearchParams(Object.assign({},params,{key:g.key,cb})).toString();
     document.head.appendChild(s);
@@ -1956,13 +1973,70 @@ function gsCode(){ return $('#gsCode').textContent.trim().replace('__CHIAVE__',g
    con URL + chiave. La chiave è una password: va data solo agli organizzatori. */
 const b64e = t => btoa(unescape(encodeURIComponent(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d = t => decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/'))));
-function teamCode(){ const g=gsConf(); return b64e(JSON.stringify({u:g.url,k:g.key,n:cloudName()})); }
 const teamLinkOK = () => /^https?:$/.test(location.protocol);
-function teamLink(){ return location.origin+location.pathname+'#collega='+teamCode(); }
-function teamMsg(){
+/* invito personale: URL dello script + chiave della persona (+ chi invita, nome e ruolo) */
+function inviteCode(m){ return b64e(JSON.stringify({u:gsConf().url,k:m.key,n:cloudName(),w:m.name,r:m.role})); }
+function inviteMsg(m){
+  const head=`🎾 Ciao ${m.name}! Ti ho aggiunto al team eventi Gonetta come ${ROLE_LBL[m.role]}.`;
   return teamLinkOK()
-    ? `🎾 Ti collego all’archivio eventi Gonetta: apri questo link (dal telefono o dal PC) e premi “Collegati”.\n${teamLink()}\n\n🔒 Il link contiene la chiave dell’archivio: non inoltrarlo fuori dal team.`
-    : `🎾 Codice per collegarti all’archivio eventi Gonetta: nel tool apri ☰ → Collegamento Google, incolla il codice in “Sei del team?” e premi Collegati.\n${teamCode()}\n\n🔒 Il codice contiene la chiave dell’archivio: non inoltrarlo fuori dal team.`;
+    ? `${head} Apri questo link (dal telefono o dal PC) e premi “Collegati”:\n${location.origin+location.pathname+'#collega='+inviteCode(m)}\n\n🔒 È il tuo accesso personale: non inoltrarlo.`
+    : `${head} Nel tool apri ☰ → Collegamento Google e incolla questo codice in “Sei del team?”:\n${inviteCode(m)}\n\n🔒 È il tuo accesso personale: non inoltrarlo.`;
+}
+let TEAM=null, TEAM_BUSY=false;
+async function openTeam(){
+  if (!$('#teamList')) modal(`<h2>👥 Team</h2><div id="teamList"><p class="hint">Leggo il team…</p></div>`);
+  try{ TEAM=await gsPost({action:'teamList'}); }catch(err){ return cloudErr(err,'Team'); }
+  renderTeam();
+}
+function renderTeam(out){
+  const box=$('#teamList'); if(!box||!TEAM) return; const me=myMe()||{};
+  const opt=r=>Object.keys(ROLE_LBL).map(k=>`<option value="${k}" ${k===r?'selected':''}>${ROLE_LBL[k]}</option>`).join('');
+  const rows=TEAM.members.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(m=>`<div class="clrow"><div class="cli"><b>${esc(m.name)}</b><small>invitato ${esc(fmtAt(m.at))}${m.id===me.id?' · sei tu':''}</small></div>
+    <div class="eva"><select class="tmrole" onchange="teamSet('${m.id}',this.value)" ${m.id===me.id?'disabled':''}>${opt(m.role)}</select>
+    <button class="btn ghost sm" title="Manda di nuovo l’invito" onclick="teamInvite('${m.id}')">🔗 Invito</button>
+    ${m.id===me.id?'':`<button class="btn ghost sm" title="Revoca l’accesso" onclick="teamDel('${m.id}')">🗑</button>`}</div></div>`).join('');
+  box.innerHTML=`<p class="hint" style="color:var(--ink)">Ognuno entra con il suo <b>invito personale</b> e un ruolo: ${Object.keys(ROLE_LBL).map(k=>'<b>'+ROLE_LBL[k]+'</b> '+ROLE_TXT[k]).join(' · ')}.</p>
+   ${rows||'<p class="hint">Ancora nessun membro: invita il primo qui sotto.</p>'}
+   <div class="teambox"><h3>➕ Invita una persona</h3>
+     <div class="teamadd"><input id="tmName" type="text" placeholder="Nome (es. Luca)" maxlength="30"><select id="tmRole" class="tmrole">${opt('org')}</select><button class="btn sm" onclick="teamAdd()">Crea invito</button></div>
+     <div id="tmOut">${out||''}</div></div>
+   ${me.owner?`<details class="gsdet"><summary>🔒 Chiave principale (titolare)</summary><p class="hint">Questo dispositivo usa la chiave principale. Chi si è collegato con il vecchio “link per il team” la usa ancora e ha pieni poteri: dopo aver mandato gli inviti personali, <b>cambia la chiave principale</b> e il vecchio link smette di funzionare. Questo dispositivo resta collegato.</p><button class="btn danger sm" onclick="teamRotate()">🔒 Cambia chiave principale</button></details>`:''}`;
+}
+function inviteBox(m){
+  return `<div class="note" style="margin-top:10px">✉️ Invito per <b>${esc(m.name)}</b> (${ROLE_LBL[m.role]}): mandaglielo in privato.
+    <div class="row" style="margin-top:8px"><button class="btn sec sm" onclick="openWhatsApp(inviteMsg(TEAM.members.find(x=>x.id==='${m.id}')))">💬 Invia su WhatsApp</button><button class="btn ghost sm" onclick="copyText(inviteMsg(TEAM.members.find(x=>x.id==='${m.id}')))">📋 Copia</button></div></div>`;
+}
+async function teamAdd(){
+  if (TEAM_BUSY) return;
+  const name=($('#tmName').value||'').trim(), role=$('#tmRole').value;
+  if (!name) return toast('Scrivi il nome');
+  if (TEAM.members.some(m=>m.name.toLowerCase()===name.toLowerCase())&&!confirm(name+' è già nel team. Creo un secondo invito?')) return;
+  TEAM_BUSY=true;
+  let d; try{ d=await gsPost({action:'teamAdd',name,role}); }catch(err){ TEAM_BUSY=false; return cloudErr(err,'Team'); }
+  TEAM_BUSY=false;
+  const m={id:d.id,name,role,at:new Date().toISOString(),key:d.key}; TEAM.members.push(m);
+  renderTeam(inviteBox(m)); toast('Invito creato ✅');
+}
+function teamInvite(id){ const m=TEAM.members.find(x=>x.id===id); if(m) renderTeam(inviteBox(m)); }
+async function teamSet(id,role){
+  try{ await gsPost({action:'teamSet',id,role}); }catch(err){ return cloudErr(err,'Team'); }
+  const m=TEAM.members.find(x=>x.id===id); if(m) m.role=role; toast(`${m?m.name:'Ruolo'}: ${ROLE_LBL[role]}`);
+}
+async function teamDel(id){
+  const m=TEAM.members.find(x=>x.id===id); if(!m) return;
+  if (!confirm(`Revocare l’accesso a ${m.name}?\nDa subito non potrà più vedere né modificare l’archivio. Gli eventi che ha salvato restano.`)) return;
+  try{ await gsPost({action:'teamDel',id}); }catch(err){ return cloudErr(err,'Team'); }
+  TEAM.members=TEAM.members.filter(x=>x.id!==id); renderTeam(); toast('Accesso revocato');
+}
+async function teamRotate(){
+  if (!confirm('Cambiare la chiave principale?\nChi usa ancora il vecchio link per il team perde l’accesso (va invitato con un invito personale). Questo dispositivo resta collegato.')) return;
+  let d; try{ d=await gsPost({action:'teamRotate'}); }catch(err){ return cloudErr(err,'Team'); }
+  gsConf().key=d.key; gsSave(); toast('Chiave principale cambiata 🔒'); renderTeam();
+}
+/* accesso revocato o chiave cambiata */
+function accessLost(){
+  if (CLA.noticed.lost) return; CLA.noticed.lost=1;
+  notice('🔒','<b>Il tuo accesso all’archivio condiviso non è più attivo.</b><small>L’amministratore lo ha revocato o ha cambiato la chiave. Chiedigli un nuovo invito.</small>','warn',true,[['Collegamento Google','openGoogle()']]);
 }
 function parseTeam(t){
   t=String(t||'').trim(); const m=t.match(/collega=([\w-]+)/);
@@ -1980,15 +2054,15 @@ async function gsJoin(t){
   if (g.url===o.u&&g.key===o.k){ closeModal(); toast('Sei già collegato all’archivio del team ✅'); return; }
   if (g.url&&!confirm('Questo dispositivo è già collegato a uno script Google. Lo sostituisco con quello del team?')) return;
   JOIN_BUSY=true; if(st) st.textContent='Mi collego…';
-  const old={url:g.url,key:g.key}; g.url=o.u; g.key=o.k;
+  const old={url:g.url,key:g.key,me:g.me}; g.url=o.u; g.key=o.k; g.me=null;
   try{ await gsCall({action:'ping'}); }
-  catch(err){ g.url=old.url; g.key=old.key; JOIN_BUSY=false;
+  catch(err){ g.url=old.url; g.key=old.key; g.me=old.me; JOIN_BUSY=false;
     const msg='⚠️ '+esc(err.message)+(/Chiave non valida/.test(err.message)?' Chiedi un link nuovo a chi gestisce lo script.':'');
     if (st) st.innerHTML=msg; else modal('<h2>👥 Collegamento al team</h2><p>'+msg+'</p>'); return; }
-  JOIN_BUSY=false; gsSave(); closeModal();
+  JOIN_BUSY=false; delete CLA.noticed.lost; gsSave(); closeModal();
   needName();
   render(); updCloudBtn();
-  toast('Collegato all’archivio del team ✅');
+  toast(myMe()&&isMember() ? `Collegato come ${myMe().name} · ${ROLE_LBL[myRole()]} ✅` : 'Collegato all’archivio del team ✅');
   openCloud();
 }
 /* apertura dal link per il team: #collega=… */
@@ -1998,7 +2072,7 @@ function checkJoinLink(){
   const o=parseTeam(m[1]); if (!o) return toast('Link per il team non valido');
   const g=gsConf(); if (g.url===o.u&&g.key===o.k) return toast('Sei già collegato all’archivio del team ✅');
   modal(`<h2>👥 Unisciti al team</h2>
-   <p>${o.n?'<b>'+esc(o.n)+'</b> ti invita':'Sei invitato'} a usare l’<b>archivio condiviso</b> degli eventi Gonetta: vedrai gli eventi del team, potrai crearne e gestirne, e i moduli Google si creeranno con il suo script.</p>
+   <p>${o.n?'<b>'+esc(o.n)+'</b> ti invita':'Sei invitato'} a usare l’<b>archivio condiviso</b> degli eventi Gonetta${o.w?` come <b>${esc(o.w)}</b>${o.r&&ROLE_LBL[o.r]?' · '+ROLE_LBL[o.r]+' ('+ROLE_TXT[o.r]+')':''}`:''}.</p>
    ${g.url?'<p class="note warn" style="margin:0 0 10px">Questo dispositivo è già collegato a un altro script: verrà sostituito.</p>':''}
    <div class="row"><button class="btn" onclick="gsJoin('${m[1]}')">✅ Collegati</button><button class="btn ghost" onclick="closeModal()">Non ora</button></div>
    <div id="gsJoinStat" class="hint" style="margin-top:8px"></div>`);
@@ -2019,30 +2093,39 @@ function openGoogle(){
   <div class="row" style="margin-top:10px"><button class="btn" onclick="gsTest()">✅ Salva e prova</button>${g.url?'<button class="btn ghost sm" onclick="gsReset()">Scollega</button>':''}</div>
   <div id="gsStat" class="hint" style="margin-top:8px">${g.url?'Collegamento salvato.':'Non ancora collegato.'}</div>
   <p class="hint">Se in futuro aggiorni il codice dello script: <b>Esegui il deployment → Gestisci deployment</b> → matita → Versione: <b>Nuova versione</b>. L’URL resta lo stesso.</p>`;
-  const team = g.url ? `<div class="teambox">
-     <h3>👥 Collega il team</h3>
-     <p class="hint" style="margin:0 0 8px">Lo script è uno per tutto il team. Manda ai colleghi ${teamLinkOK()?'questo link: lo aprono':'questo codice: lo incollano in “Sei del team?”'} e sono collegati, con la chiave giusta. Nessuno deve rifare lo script.</p>
-     <div class="row"><button class="btn sm" onclick="copyText(teamMsg())">📋 Copia ${teamLinkOK()?'link':'codice'} per il team</button><button class="btn sec sm" onclick="openWhatsApp(teamMsg())">💬 Invia su WhatsApp</button></div>
-     <p class="hint" style="margin:8px 0 0">🔒 Contiene la chiave dell’archivio: mandalo solo agli organizzatori, in privato.</p></div>`
-    : `<div class="teambox">
+  const me=myMe();
+  if (g.url&&!me) gsCall({action:'ping'}).then(()=>{ if(myMe()&&$('#gsUrl')) openGoogle(); }).catch(()=>{});
+  const team = !g.url ? null
+    : me&&isMember() ? `<div class="teambox"><h3>👤 Collegato come ${esc(me.name)}</h3>
+       <p class="hint" style="margin:0 0 8px">${ROLE_LBL[me.role]}: ${ROLE_TXT[me.role]}. Il collegamento è personale: non passarlo ad altri.</p>
+       ${me.role==='admin'?'<div class="row"><button class="btn sm" onclick="openTeam()">👥 Gestisci il team</button></div>':''}
+       <p class="hint" style="margin:8px 0 0"><a href="#" onclick="gsReset();return false">Scollega questo dispositivo</a></p></div>`
+    : me ? `<div class="teambox"><h3>👥 Team</h3>
+       <p class="hint" style="margin:0 0 8px">Sei il <b>titolare</b> dello script (${ROLE_LBL.admin}). Ognuno entra con un invito personale e un ruolo, che puoi cambiare o revocare quando vuoi.</p>
+       <div class="row"><button class="btn sm" onclick="openTeam()">👥 Gestisci il team</button></div></div>`
+    : `<div class="teambox"><h3>👥 Team</h3>
+       <p class="hint" style="margin:0 0 8px">Per gli inviti personali e i ruoli lo script Google va aggiornato (una volta sola, da chi lo possiede).</p>
+       <button class="btn sec sm" onclick="cloudHelp()">🛠️ Come aggiornare lo script</button></div>`;
+  const join = `<div class="teambox">
      <h3>👥 Sei del team?</h3>
      <p class="hint" style="margin:0 0 8px">Se un collega ha già creato lo script, non rifarlo: chiedigli il link per il team e aprilo, oppure incolla qui il codice che ti ha mandato.</p>
      <div class="prezzorow"><input id="gsJoin" type="text" placeholder="Incolla il link o il codice"><button class="btn sm" onclick="gsJoin($('#gsJoin').value)">Collegati</button></div>
      <div id="gsJoinStat" class="hint" style="margin-top:6px"></div></div>`;
   modal(`<h2>Collegamento Google</h2>
   <p class="hint" style="color:var(--ink)">Uno script nell’account Google di un organizzatore crea i moduli di iscrizione, legge gli iscritti e tiene l’archivio condiviso degli eventi. Il tool non vede mai l’account: parla solo con lo script.</p>
-  ${team}
-  ${g.url ? `<details class="gsdet"><summary>Impostazioni dello script</summary>${steps}</details>`
+  ${team||join}
+  ${g.url ? (isMember() ? '' : `<details class="gsdet"><summary>Impostazioni dello script</summary>${steps}</details>`)
            : `<h3 style="margin:14px 0 6px">Oppure crea lo script (una persona sola per tutto il team)</h3>${steps}`}`);
 }
 async function gsTest(){
   const v=($('#gsUrl').value||'').trim(), st=$('#gsStat');
   if (!/^https:\/\/script\.google(usercontent)?\.com\/.+/.test(v)){ st.innerHTML='⚠️ L’URL deve iniziare con https://script.google.com/…'; return; }
+  if (gsConf().url!==v) gsConf().me=null;
   gsConf().url=v; gsSave(); st.textContent='Provo il collegamento…';
   try{ await gsCall({action:'ping'}); st.innerHTML='✅ <b>Collegato!</b> Ora nel Lancio puoi premere “Crea modulo Google”.'; if(S.tab==='lancio') render(); updCloudBtn(); }
-  catch(err){ st.innerHTML='⚠️ '+esc(err.message)+(/Chiave non valida/.test(err.message)?'<br><b>Lo script è di un collega?</b> Non serve l’URL: chiedigli il <b>link per il team</b> (Collegamento Google → 👥 Collega il team) e aprilo, oppure incolla il suo codice in “Sei del team?”.':''); }
+  catch(err){ st.innerHTML='⚠️ '+esc(err.message)+(/Chiave non valida/.test(err.message)?'<br><b>Lo script è di un collega?</b> Non serve l’URL: chiedi un <b>invito personale</b> all’amministratore (Collegamento Google → 👥 Gestisci il team) e aprilo, oppure incolla il codice in “Sei del team?”.':''); }
 }
-function gsReset(){ if(!confirm('Scollegare lo script Google da questo browser?')) return; gsConf().url=''; gsSave(); closeModal(); render(); toast('Collegamento rimosso'); }
+function gsReset(){ if(!confirm('Scollegare lo script Google da questo browser?')) return; gsConf().url=''; gsConf().me=null; gsSave(); closeModal(); render(); toast('Collegamento rimosso'); }
 /* testo descrittivo del modulo (senza formattazione WhatsApp) */
 function formDesc(){
   const e=E(), f=F(), L=[];
@@ -2061,6 +2144,7 @@ function formDesc(){
   return L.join('\n');
 }
 async function createForm(btn){
+  if (staffNo()) return;
   if (!gsReady()) return openGoogle();
   const e=E(), f=F();
   if (e.formId && !confirm('Questo evento ha già un modulo di iscrizione. Crearne uno nuovo? (il vecchio resta nel tuo Google Drive)')) return;
@@ -2112,12 +2196,13 @@ function cloudItems(keys){
   if (commonSig()!==(CL()['common:main']||{}).sig) it.push({ k:'common:main', data:commonData(), meta:{sig:commonSig()} });
   return it;
 }
-const cloudName = () => gsConf().name||'';
+const cloudName = () => isMember() ? myMe().name : (gsConf().name||'');
 function needName(force){
+  if (isMember()) return true;                 // il nome lo decide l'amministratore con l'invito
   if (cloudName()&&!force) return true;
   const n=(prompt('Come ti chiami? Il nome compare accanto agli eventi che salvi nell’archivio condiviso.', cloudName())||'').trim();
   if (!n) return !!cloudName();
-  gsConf().name=n.slice(0,30); gsSave(); return true;
+  gsConf().name=n.slice(0,30); if (gsConf().me&&gsConf().me.owner) gsConf().me.name=gsConf().name; gsSave(); return true;
 }
 /* scrittura: POST allo script (i dati di un evento sono troppi per un indirizzo) */
 async function gsPost(body){
@@ -2126,6 +2211,7 @@ async function gsPost(body){
   try{ r=await fetch(g.url,{ method:'POST', redirect:'follow', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(Object.assign({key:g.key},body)) }); }
   catch(e){ throw Object.assign(new Error('Non riesco a salvare sullo script Google. Controlla la connessione; se è la prima volta, probabilmente lo script va aggiornato.'),{upd:true}); }
   try{ d=await r.json(); }catch(e){ throw Object.assign(new Error('Lo script Google ha risposto in modo inatteso: probabilmente va aggiornato.'),{upd:true}); }
+  if (d.me) setMe(d.me);
   if (!d.ok) throw Object.assign(new Error(d.error||'Errore sconosciuto'),{upd:d.error==='Azione sconosciuta'});
   return d;
 }
@@ -2138,7 +2224,10 @@ async function cloudPut(items){
   for (let i=0;i<items.length;i+=8){           // a gruppi, per non mandare file enormi in un colpo solo
     const part=items.slice(i,i+8), d=await gsPost({ action:'dbPut', by:cloudName(), items:part });
     part.forEach(it=>{ const r=d.items[it.k]; if(!r) return;
-      if (r.ok){ CL()[it.k]={ ver:r.ver, sig:it.meta.sig }; delete CLA.clash[it.k]; }
+      if (r.ok){ CL()[it.k]={ ver:r.ver, sig:it.meta.sig }; delete CLA.clash[it.k]; delete CLA.denied[it.k]; }
+      else if (r.denied){ CLA.denied[it.k]=r.error;
+        if (it.k.startsWith('ev:')&&CLA.noticed['den'+it.k]!==r.error){ CLA.noticed['den'+it.k]=r.error;
+          notice('⛔',`<b>Modifica non salvata nell’archivio</b>: ${esc(r.error)}.<small>Riprendi la versione dell’archivio per continuare a lavorare in sincronia.</small>`,'warn',true,[['⬇️ Riprendi la versione dell’archivio',`cloudUndoDenied('${it.k}')`]]); } }
       else if (r.conflict&&r.del){ CL_LIST[it.k]={ k:it.k, del:true, ver:r.ver, by:r.by, at:r.at, meta:{} }; }
       else if (r.conflict){ const c=Object.assign({k:it.k},r); CLA.clash[it.k]=c; clash.push(c); } });
     save();
@@ -2191,6 +2280,7 @@ function cloudCur(){
   const k='ev:'+S.id, st=ckLocal(k);
   if (cloudBusyF||CLA.busy) return ['busy','Salvataggio in corso…'];
   if (cloudRO()) return ['ro','Sola lettura: lo gestisce '+(S.owner.by||'un collega')+'. Si aggiorna da solo'];
+  if (CLA.denied&&CLA.denied[k]) return ['warn','Non salvato: '+CLA.denied[k]+'. Tocca per riprendere la versione dell’archivio'];
   if (CL_LIST[k]&&CL_LIST[k].del) return ['warn','Eliminato dall’archivio da '+(CL_LIST[k].by||'un collega')+': tocca per decidere'];
   if (CLA.clash[k]) return ['warn','Modificato anche da '+(CLA.clash[k].by||'un altro')+': tocca per scegliere quale versione tenere'];
   if (st==='new') return ['todo','Non è ancora nell’archivio condiviso: tocca per salvarlo e condividerlo'];
@@ -2209,7 +2299,7 @@ function cloudBtnClick(){
   const k='ev:'+S.id, [cls]=cloudCur();
   if (cls==='busy') return toast('Salvataggio in corso…');
   if (cls==='ro') return roToast();
-  if (cls==='warn') return CL_LIST[k]&&CL_LIST[k].del ? cloudGoneAsk(k) : cloudConflict(CLA.clash[k]);
+  if (cls==='warn') return CLA.denied&&CLA.denied[k] ? cloudUndoDenied(k) : CL_LIST[k]&&CL_LIST[k].del ? cloudGoneAsk(k) : cloudConflict(CLA.clash[k]);
   if (cls==='ok'||cls==='news') return openCloud();
   cloudSaveCurrent();
 }
@@ -2218,6 +2308,7 @@ async function cloudSaveCurrent(){
   if (!gsReady()) return openGoogle();
   if (cloudRO()) return roToast();
   if (cloudBusyF || !needName()) return;
+  if (isStaff()&&ckLocal('ev:'+S.id)==='new') return toast('Come Staff non puoi aggiungere eventi all’archivio: lo fa un organizzatore.');
   save();
   const keys=['ev:'+S.id], C=champOf(S);
   if (C && ckLocal('ch:'+C.id)!=='synced') keys.push('ch:'+C.id);
@@ -2237,7 +2328,7 @@ var CLA={ t:null, busy:false, again:false, err:'', clash:{}, news:0 };
 const cloudAutoOn = () => gsReady() && gsConf().auto!==false;
 function cloudAutoSoon(){ if(!CLA||!cloudAutoOn()) return; clearTimeout(CLA.t); CLA.t=setTimeout(cloudAuto,4000); }
 function cloudAutoKeys(){
-  return Object.keys(CL()).filter(k=>/^(ev|ch):/.test(k) && !CLA.clash[k] && !(CL_LIST[k]&&CL_LIST[k].del) && !(k.startsWith('ev:')&&cloudRO(ckObj(k))) && ckLocal(k)==='ahead');
+  return Object.keys(CL()).filter(k=>/^(ev|ch):/.test(k) && !CLA.clash[k] && !(CL_LIST[k]&&CL_LIST[k].del) && !(CLA.denied&&CLA.denied[k]) && !(k.startsWith('ev:')&&cloudRO(ckObj(k))) && ckLocal(k)==='ahead');
 }
 async function cloudAuto(){
   if (!cloudAutoOn()||!cloudName()) return;
@@ -2269,6 +2360,22 @@ const isShared = s => !!(s && gsReady() && CL()['ev:'+s.id]);
 const ownerOf = s => s && s.owner && s.owner.dev ? s.owner : null;
 const isMine = o => !!o && o.dev===cloudDev();
 function cloudRO(s){ s=s||S; const o=ownerOf(s); return isShared(s) && !!o && !isMine(o); }
+/* Staff: negli eventi dell'archivio vede tutto ma modifica solo le partite (2 · Gioco → turni) e la grafica finale */
+/* Staff (anche sugli eventi solo locali): non crea e non modifica gli eventi.
+   Può: mandare i messaggi WhatsApp, gestire gli iscritti (anche dal modulo Google), inserire i risultati, la grafica finale.
+   staffLock() = scheda in sola lettura (Lancio, Campionato); in Partecipanti è bloccata solo la generazione delle partite. */
+const STAFF_OK=/^(relSend|relNext|importForm|renameOnly|cycleRole)\b/;
+const STAFF_NO=/^(generate|newEvent|duplicateEvent|openNew|newChamp|deleteChamp|createForm|importJSON)\b/;
+function staffLock(){ return isStaff() && (S.tab==='lancio'||S.tab==='campionato'); }
+function staffPart(){ return isStaff() && S.tab==='gioco' && S.sub==='partecipanti'; }
+function staffBar(){
+  if (staffLock()) return `<div class="ownbar ro"><span>📝 Sei <b>Staff</b>: i dati ${S.tab==='campionato'?'del campionato':'dell’evento'} sono in sola lettura${S.tab==='lancio'?', ma puoi mandare i messaggi':''}. Gli iscritti si gestiscono in <b>2 · Gioco → Partecipanti</b>, i risultati in <b>Partite</b>.</span></div>`;
+  if (staffPart()) return `<div class="ownbar ro"><span>📝 Sei <b>Staff</b>: puoi gestire gli iscritti e mandare il rilancio. Le partite le genera un organizzatore.</span></div>`;
+  return '';
+}
+function staffToast(){ toast('Come Staff non puoi creare o modificare gli eventi: puoi gestire iscritti, messaggi e risultati'); }
+/* blocco anche dei comandi fuori dalle schede (menu, I miei eventi, campionato) */
+function staffNo(){ if (!isStaff()) return false; staffToast(); return true; }
 function roToast(){ toast('Sola lettura: lo gestisce '+((S.owner||{}).by||'un collega')+'. Per modificare tocca “Prendo io la gestione”.'); }
 /* mentre prendo o rilascio la gestione il pulsante resta bloccato (niente doppi clic) */
 var OWN_BUSY='';
@@ -2343,7 +2450,8 @@ async function cloudSync(manual, now){
   if (!manual&&!cloudPullOn()) return;
   CLA.syncing=true;
   try{
-    let d; try{ d=await gsGet({ action:'dbList' }); }catch(e){ return; }
+    let d; try{ d=await gsGet({ action:'dbList' }); }catch(e){ if(/Chiave non valida/.test(e.message)) accessLost(); return; }
+    delete CLA.noticed.lost;
     CL_LIST={}; d.items.forEach(x=>CL_LIST[x.k]=x);
     CLA.live=nowHMS();
     const cur='ev:'+S.id, skip=CSKIP(), down=[];
@@ -2474,15 +2582,20 @@ function cloudOldScript(){
 }
 /* scelta: solo da qui o per tutti */
 let DEL_BUSY=false;
+function canDel(k){
+  const me=myMe(); if (!me||me.role==='admin') return true;
+  if (me.role==='staff') return false;
+  const R=CL_LIST[k]; return !!R&&R.own===me.id;
+}
 function delAsk(k,title,localTxt,allTxt){
-  const o=ckObj(k), own=k.startsWith('ev:')?ownerOf(o):null, other=own&&!isMine(own);
+  const o=ckObj(k), own=k.startsWith('ev:')?ownerOf(o):null, other=(own&&!isMine(own))||!canDel(k);
   modal(`<h2>🗑 ${title}</h2>
    <p>È nell’archivio condiviso: lo elimino per tutti o solo da questo dispositivo?</p>
    <div class="row" id="delBtns">
      ${other?'':`<button class="btn" onclick="delDo('${k}',true)">🗑 Elimina per tutti</button>`}
      <button class="btn sec" onclick="delDo('${k}',false)">📱 Solo da questo dispositivo</button>
      <button class="btn ghost" onclick="closeModal()">Annulla</button></div>
-   ${other?`<p class="note warn">Lo gestisce <b>${esc(own.by||'un collega')}</b>: per eliminarlo per tutti chiedi a lui, oppure prendi tu la gestione.</p>`:''}
+   ${other?`<p class="note warn">${!canDel(k) ? (isStaff()?'Come Staff puoi toglierlo solo da questo dispositivo.':'Puoi eliminare per tutti solo ciò che hai creato tu: per questo chiedi a un amministratore.') : `Lo gestisce <b>${esc(own.by||'un collega')}</b>: per eliminarlo per tutti chiedi a lui, oppure prendi tu la gestione.`}</p>`:''}
    <p class="hint"><b>Per tutti</b>: ${allTxt} Chi lo ha aperto con modifiche non salvate potrà tenerlo.<br><b>Solo da qui</b>: ${localTxt}</p>`);
 }
 async function delDo(k,all){
@@ -2499,16 +2612,28 @@ async function delDo(k,all){
   if (!ok) cloudOldScript(); else toast('Eliminato per tutti 🗑');
 }
 const cloudLive = () => cloudSync();
-CLA.noticed={};
+CLA.noticed={}; CLA.denied={};
+async function cloudUndoDenied(k){
+  try{ await cloudFetch([k]); }catch(err){ return cloudErr(err); }
+  delete CLA.denied[k]; delete CLA.noticed['den'+k]; render(); updCloudBtn(); toast('Ripresa la versione dell’archivio');
+}
 setInterval(()=>{ if(document.hidden||!gsReady()) return; CLA.tick=(CLA.tick||0)+1; if(cloudRO()||CLA.tick%3===0) cloudSync(); },20000);
 function setCloudPull(on){ gsConf().pull=!!on; gsSave(); if(on) cloudSync(); updCloudBtn(); }
 /* in sola lettura i comandi che modificano l'evento non partono */
 const RO_OK=/^(relSend|copyText|shareText|sharePoster|shareChamp|downloadPoster|downloadChamp|openWhatsApp|go|sub|jumpT|toggleT|openHelp|openMenu|openEvents|openCloud|cloudBtnClick|cloudTake|closeModal|champPlayer|openChamp|setStyle|setFmt|startTimer|pauseTimer|stopTimer|addTimer|exportJSON|switchEvent|S\.tab|DB\.champSel)\b/;
 document.addEventListener('click',ev=>{
-  if (S.tab==='campionato'||!cloudRO()) return;
+  const lockRO=cloudRO()&&S.tab!=='campionato';
+  if (!lockRO&&isStaff()){
+    const el=ev.target.closest('[onclick]'); if(!el||!el.closest('#app')) return;
+    const oc=el.getAttribute('onclick').trim();
+    if (STAFF_NO.test(oc) || (staffLock()&&!RO_OK.test(oc)&&!STAFF_OK.test(oc))){ ev.preventDefault(); ev.stopImmediatePropagation(); staffToast(); }
+    return;
+  }
+  const lockSt=false;
+  if (!lockRO) return;
   const el=ev.target.closest('[onclick]'); if(!el||!el.closest('#app')) return;
   if (RO_OK.test(el.getAttribute('onclick').trim())) return;
-  ev.preventDefault(); ev.stopImmediatePropagation(); roToast();
+  ev.preventDefault(); ev.stopImmediatePropagation(); lockRO?roToast():staffToast();
 },true);
 function setCloudAuto(on){ gsConf().auto=!!on; gsSave(); if(on) cloudAuto(); updCloudBtn(); renderCloud(); }
 /* conflitto: modificato sia qui sia sul cloud */
@@ -2561,14 +2686,14 @@ function cloudRow(x){
   return `<div class="clrow"><div class="cli"><b>${ev?'':'🏆 '}${esc(ckName(x.k,x.R))}</b>
      <small>${esc(info)}${m.owner?' · ✋ '+esc(m.owner):''}</small>
      <small><span class="clst ${cls}">${lab}</span>${x.R?` ${x.st==='deleted'?'da':x.st==='behind'||x.st==='remote'||x.st==='clash'?'salvato':'·'} ${x.R.by?(x.st==='deleted'?'':'da ')+esc(x.R.by)+' ':''}${esc(fmtAt(x.R.at))}`:''}</small></div>
-    <div class="eva">${btn}${open}${x.R&&!x.R.del?`<button class="btn ghost sm" title="Togli dall’archivio" onclick="cloudDel('${x.k}')">🗑</button>`:''}</div></div>`;
+    <div class="eva">${btn}${open}${x.R&&!x.R.del&&canDel(x.k)?`<button class="btn ghost sm" title="Togli dall’archivio" onclick="cloudDel('${x.k}')">🗑</button>`:''}</div></div>`;
 }
 function renderCloud(){
   const box=$('#cloudList'); if(!box) return;
   const dOf=x=>{ const o=ckObj(x.k); return (o?o.event.data:((x.R||{}).meta||{}).date)||''; };
   const evs=CL_ROWS.filter(x=>x.k.startsWith('ev:')).sort((a,b)=>dOf(b).localeCompare(dOf(a))), chs=CL_ROWS.filter(x=>x.k.startsWith('ch:'));
   const nUp=CL_ROWS.filter(x=>['ahead','local','gone'].includes(x.st)).length, nDown=CL_ROWS.filter(x=>['remote','behind'].includes(x.st)).length, nClash=CL_ROWS.filter(x=>x.st==='clash').length;
-  box.innerHTML=`<p class="hint" style="color:var(--ink)">Eventi e campionati salvati nel Google Drive dello script: tutto il team li apre da qualsiasi dispositivo. Ti firmi come <b>${esc(cloudName()||'—')}</b> <a href="#" onclick="needName(true);renderCloud();return false">cambia</a>.</p>
+  box.innerHTML=`<p class="hint" style="color:var(--ink)">Eventi e campionati salvati nel Google Drive dello script: tutto il team li apre da qualsiasi dispositivo. ${isMember() ? `Sei collegato come <b>${esc(cloudName())}</b> · ${ROLE_LBL[myRole()]}.` : `Ti firmi come <b>${esc(cloudName()||'—')}</b> <a href="#" onclick="needName(true);renderCloud();return false">cambia</a>${myMe()?' · '+ROLE_LBL.admin+' (titolare)':''}.`}${myRole()==='admin'&&myMe()?' <a href="#" onclick="openTeam();return false">👥 Team</a>':''}</p>
    <div class="row" style="margin:8px 0 12px">
     <button class="btn sm" ${nDown?'':'disabled'} onclick="cloudAll('down')">⬇️ Scarica le novità${nDown?` (${nDown})`:''}</button>
     <button class="btn sec sm" ${nUp?'':'disabled'} onclick="cloudAll('up')">⬆️ Salva tutto${nUp?` (${nUp})`:''}</button>
@@ -2778,7 +2903,7 @@ function champState(cid){
 }
 const champSel = () => { const ids=Object.keys(CH()); if(DB.champSel&&CH()[DB.champSel]) return DB.champSel; const c=champOf(S); return c?c.id:ids[ids.length-1]; };
 function openChamp(cid){ if(cid) DB.champSel=cid; go('campionato'); }
-function newChamp(){ const c=champNew(); CH()[c.id]=c; DB.champSel=c.id; save(); closeModal(); go('campionato'); toast('Campionato creato: completa le impostazioni'); }
+function newChamp(){ if (staffNo()) return; const c=champNew(); CH()[c.id]=c; DB.champSel=c.id; save(); closeModal(); go('campionato'); toast('Campionato creato: completa le impostazioni'); }
 function deleteChamp(cid){
   const C=CH()[cid]; if(!C) return;
   if (CL()['ch:'+cid]&&gsReady()) return delAsk('ch:'+cid,`Eliminare il campionato “${esc(C.nome)}”?`,
@@ -3075,12 +3200,14 @@ function switchEvent(id){
 function openNew(d){ save(); S=hydrate(d); save(); openT.clear(); closeModal(); render(); window.scrollTo(0,0); }
 /* nuovo evento: riparte dalle impostazioni di quello aperto, senza iscritti né risultati */
 function newEvent(){
+  if (staffNo()) return;
   const d=defaults();
   d.event=Object.assign({},S.event,{nome:'',link:'',formId:'',formEdit:'',formCouples:null,formRoles:null,note:'',data:todayISO()});
   d.final=Object.assign({},S.final,{title:''});
   openNew(d); toast('Nuovo evento creato');
 }
 function duplicateEvent(id){
+  if (staffNo()) return;
   const src=id===S.id?S:DB.events[id]; if(!src) return;
   const d=defaults(), t=todayISO();
   let dt=new Date((src.event.data||t)+'T12:00'); do{ dt.setDate(dt.getDate()+7); }while(dt.toISOString().slice(0,10)<t);
@@ -3120,6 +3247,7 @@ function exportAll(){ save();
   toast(`Backup di ${Object.keys(DB.events).length} eventi scaricato`);
 }
 function importJSON(inp){
+  if (staffNo()){ inp.value=''; return; }
   const f=inp.files[0]; if(!f) return; const rd=new FileReader();
   rd.onload=()=>{ let s; try{ s=JSON.parse(rd.result); }catch(e){ return toast('File non valido'); }
     const evs = s && s.v===2 && Array.isArray(s.events) ? s.events : s && s.v===1 && s.event ? [s] : null;
@@ -3171,11 +3299,13 @@ function doGet(e) {
   const p = (e && e.parameter) || {};
   let res;
   try {
-    if (p.key !== KEY) res = { ok: false, error: 'Chiave non valida: ricopia il codice dello script dal tool.' };
-    else if (p.action === 'ping') res = { ok: true };
+    const me = who(p.key, p.by);
+    if (!me) res = { ok: false, error: 'Chiave non valida: il tuo accesso non è attivo. Chiedi un nuovo invito all’amministratore.' };
+    else if (p.action === 'ping') res = { ok: true, me: me };
+    else if (p.action === 'create' && me.role === 'staff') res = { ok: false, error: 'Permesso negato: lo Staff non crea i moduli di iscrizione.' };
     else if (p.action === 'create') res = createForm(p);
     else if (p.action === 'list') res = listResponses(p.id);
-    else if (p.action === 'dbList') res = dbList();
+    else if (p.action === 'dbList') { res = dbList(); res.me = me; }
     else if (p.action === 'dbGet') res = dbGet(p.keys);
     else res = { ok: false, error: 'Azione sconosciuta' };
   } catch (err) {
@@ -3241,13 +3371,91 @@ function autorizza() {
   Logger.log('Archivio pronto: cartella "' + f.getName() + '" nel tuo Google Drive.');
 }
 
+/* ---------- Team: chiavi personali e ruoli ----------
+ * Ognuno ha la sua chiave (link di invito). Ruoli: admin (gestisce il team, elimina tutto),
+ * org (crea e gestisce gli eventi, elimina i propri), staff (vede tutto e inserisce i risultati).
+ * La chiave principale (titolare dello script) è sempre amministratore; si può cambiare dal tool. */
+const ROLES = ['admin', 'org', 'staff'];
+function teamProps() { return PropertiesService.getScriptProperties(); }
+function members() { try { return JSON.parse(teamProps().getProperty('MEMBERS') || '{}'); } catch (err) { return {}; } }
+function saveMembers(m) { teamProps().setProperty('MEMBERS', JSON.stringify(m)); }
+function masterKey() { return teamProps().getProperty('MASTER') || KEY; }
+function newKey() { return Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '').slice(0, 8); }
+function who(k, by) {
+  k = String(k || '');
+  if (!k) return null;
+  if (k === masterKey()) return { id: 'owner', name: String(by || '').slice(0, 40) || 'Titolare', role: 'admin', owner: true };
+  const m = members()[k];
+  return m ? { id: m.id, name: m.name, role: m.role } : null;
+}
+function teamList(me) {
+  const m = members();
+  return { ok: true, me: me, members: Object.keys(m).map(function (k) { const x = m[k]; return { id: x.id, name: x.name, role: x.role, at: x.at, key: k }; }) };
+}
+function teamAdd(name, role) {
+  name = name.trim().slice(0, 30);
+  if (!name) return { ok: false, error: 'Scrivi il nome' };
+  if (ROLES.indexOf(role) < 0) return { ok: false, error: 'Ruolo non valido' };
+  const lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try {
+    const m = members(), k = newKey(), id = 'm' + Utilities.getUuid().replace(/-/g, '').slice(0, 8);
+    m[k] = { id: id, name: name, role: role, at: new Date().toISOString() };
+    saveMembers(m);
+    return { ok: true, id: id, key: k };
+  } finally { lock.releaseLock(); }
+}
+function teamSet(id, role) {
+  if (ROLES.indexOf(role) < 0) return { ok: false, error: 'Ruolo non valido' };
+  const lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try {
+    const m = members(); let found = false;
+    Object.keys(m).forEach(function (k) { if (m[k].id === id) { m[k].role = role; found = true; } });
+    if (!found) return { ok: false, error: 'Membro non trovato' };
+    saveMembers(m); return { ok: true };
+  } finally { lock.releaseLock(); }
+}
+function teamDel(id, me) {
+  if (id === me.id) return { ok: false, error: 'Non puoi revocare il tuo stesso accesso' };
+  const lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try {
+    const m = members();
+    Object.keys(m).forEach(function (k) { if (m[k].id === id) delete m[k]; });
+    saveMembers(m); return { ok: true };
+  } finally { lock.releaseLock(); }
+}
+function teamRotate(me) {
+  if (!me.owner) return { ok: false, error: 'Solo il titolare (chiave principale) può cambiarla' };
+  const k = newKey();
+  teamProps().setProperty('MASTER', k);
+  return { ok: true, key: k };
+}
+/* Staff: può cambiare iscritti, risultati e svolgimento della serata, non le impostazioni dell'evento */
+const STAFF_FIELDS = ['playersText', 'players', 'matches', 'gen', 'final', 'owner', 'rel'];
+function canon(v) {
+  if (Array.isArray(v)) return '[' + v.map(canon).join(',') + ']';
+  if (v && typeof v === 'object') return '{' + Object.keys(v).sort().filter(function (k) { return v[k] !== undefined; }).map(function (k) { return JSON.stringify(k) + ':' + canon(v[k]); }).join(',') + '}';
+  return JSON.stringify(v === undefined ? null : v);
+}
+function staffOK(a, b) {
+  a = a || {}; b = b || {};
+  const keys = {}; Object.keys(a).concat(Object.keys(b)).forEach(function (k) { keys[k] = 1; });
+  return Object.keys(keys).every(function (k) { return STAFF_FIELDS.indexOf(k) >= 0 || canon(a[k]) === canon(b[k]); });
+}
+
 function doPost(e) {
   let res;
   try {
     const b = JSON.parse((e && e.postData && e.postData.contents) || '{}');
-    if (b.key !== KEY) res = { ok: false, error: 'Chiave non valida: ricopia il codice dello script dal tool.' };
-    else if (b.action === 'dbPut') res = dbPut(b.items || [], String(b.by || '').slice(0, 40));
-    else if (b.action === 'dbDel') res = dbDel(String(b.k || ''), String(b.by || '').slice(0, 40));
+    const me = who(b.key, b.by);
+    if (!me) res = { ok: false, error: 'Chiave non valida: il tuo accesso non è attivo. Chiedi un nuovo invito all’amministratore.' };
+    else if (b.action === 'dbPut') res = dbPut(b.items || [], me);
+    else if (b.action === 'dbDel') res = dbDel(String(b.k || ''), me);
+    else if (/^team/.test(b.action) && me.role !== 'admin') res = { ok: false, error: 'Permesso negato: solo un amministratore gestisce il team.' };
+    else if (b.action === 'teamList') res = teamList(me);
+    else if (b.action === 'teamAdd') res = teamAdd(String(b.name || ''), String(b.role || ''));
+    else if (b.action === 'teamSet') res = teamSet(String(b.id || ''), String(b.role || ''));
+    else if (b.action === 'teamDel') res = teamDel(String(b.id || ''), me);
+    else if (b.action === 'teamRotate') res = teamRotate(me);
     else res = { ok: false, error: 'Azione sconosciuta' };
   } catch (err) {
     res = { ok: false, error: String((err && err.message) || err) };
@@ -3299,7 +3507,7 @@ function dbList() {
     ok: true,
     items: Object.keys(idx).map(function (k) {
       const m = idx[k];
-      return { k: k, ver: m.ver, by: m.by, at: m.at, del: !!m.del, meta: m.meta || {} };
+      return { k: k, ver: m.ver, by: m.by, at: m.at, del: !!m.del, own: m.own || '', meta: m.meta || {} };
     })
   };
 }
@@ -3314,7 +3522,8 @@ function dbGet(keys) {
   return { ok: true, items: out };
 }
 
-function dbPut(items, by) {
+function dbPut(items, me) {
+  const by = me.name;
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
@@ -3324,6 +3533,11 @@ function dbPut(items, by) {
       if (!/^(ev|ch|common):[\w-]+$/.test(k)) { res[k] = { ok: false, error: 'Elemento non valido' }; return; }
       const cur = idx.data[k];
       let data = it.data;
+      if (me.role === 'staff' && k !== 'common:main') {
+        let ok = false;
+        if (k.indexOf('ev:') === 0 && cur && !cur.del) { try { ok = staffOK(dbRead(cur), data); } catch (err) { ok = false; } }
+        if (!ok) { res[k] = { ok: false, denied: true, error: k.indexOf('ch:') === 0 ? 'Lo Staff non modifica i campionati' : (cur && !cur.del ? 'Lo Staff può cambiare solo iscritti e risultati, non i dati dell’evento' : 'Lo Staff non può aggiungere eventi all’archivio') }; return; }
+      }
       if (k === 'common:main') {
         // dati comuni a tutti (lati dei giocatori, logo): si uniscono, senza conflitti
         let old = {};
@@ -3341,7 +3555,7 @@ function dbPut(items, by) {
       if (file) file.setContent(s);
       else file = folder.createFile(k.replace(':', '_') + '.json', s, 'application/json');
       const ver = (cur ? cur.ver : 0) + 1;
-      idx.data[k] = { ver: ver, by: by, at: now, file: file.getId(), meta: it.meta || {} };
+      idx.data[k] = { ver: ver, by: by, at: now, file: file.getId(), own: cur && !cur.del && cur.own ? cur.own : me.id, meta: it.meta || {} };
       res[k] = { ok: true, ver: ver, at: now };
     });
     dbPrune(idx);
@@ -3354,11 +3568,14 @@ function dbPut(items, by) {
 
 /* Eliminazione: il file va nel cestino e nell'indice resta una traccia (chi e quando),
  * così gli altri dispositivi tolgono l'elemento anche da loro. Le tracce si cancellano dopo 90 giorni. */
-function dbDel(k, by) {
+function dbDel(k, me) {
+  const by = me.name;
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
     const folder = dbFolder(), idx = dbIndex(folder), m = idx.data[k];
+    if (m && !m.del && !(me.role === 'admin' || (me.role === 'org' && m.own === me.id)))
+      return { ok: false, denied: true, error: me.role === 'staff' ? 'Lo Staff non può eliminare' : 'Puoi eliminare per tutti solo ciò che hai creato tu: chiedi a un amministratore' };
     if (m && !m.del) {
       try { DriveApp.getFileById(m.file).setTrashed(true); } catch (err) {}
       const mm = m.meta || {};
