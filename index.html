@@ -325,6 +325,10 @@ label small{font-weight:600;text-transform:none;letter-spacing:0;color:var(--mut
 .draft{background:#f6f8fd;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px}.draft .opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.draft .opts .btn{text-transform:none;letter-spacing:0}
 .ppos{color:var(--muted);font-weight:600;font-size:12px;margin-left:4px}.sexrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:4px 0}.sexrow b{flex:1;min-width:140px}.sexrow .btn.on{background:var(--dark);color:var(--lime)}
 .extg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.extg textarea,.exts textarea{width:100%;min-height:190px;font:inherit}@media(max-width:620px){.extg{grid-template-columns:1fr}}
+.aggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}.agg{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px}.agg b{font-size:13px;color:var(--mid)}
+.agp{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 10px;text-align:left;font:inherit;font-weight:600;cursor:pointer}.agp.on{background:var(--dark);color:var(--lime);border-color:var(--dark)}
+.agup{padding:1px 7px!important;min-height:0!important;margin-left:4px}.agtier{padding:8px 0;border-bottom:1px solid var(--line)}.agtier:last-child{border:0}.agtier>b{display:block;font-size:13px;color:var(--mid);margin-bottom:4px}
+.agtn{display:inline-flex;align-items:center;gap:4px;margin:2px 12px 2px 0}.agtn small{color:var(--muted)}.agc{padding:8px 0;border-bottom:1px solid var(--line)}.agc:last-child{border:0}.agc small{color:var(--muted)}
 .pseed{width:28px;height:28px;border-radius:50%;background:var(--dark);color:var(--lime);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}.pwith{color:var(--muted);font-size:13px}.stbl tbody tr:hover td{background:#f6f8fd}
 @media(max-width:480px){nav.tabs button{font-size:13px;padding:12px 2px}}
 .frank .fp{flex:0 0 30px;text-align:center;font-weight:800;color:var(--muted)}
@@ -362,7 +366,7 @@ label small{font-weight:600;text-transform:none;letter-spacing:0;color:var(--mut
    I dati sono salvati nel browser (localStorage).
    ========================================================= */
 /* versione dell'app: cambia a ogni consegna. Online l'app confronta la sua con quella pubblicata e invita ad aggiornare. */
-const APP_VER = '2026.12.14-2';
+const APP_VER = '2026.12.15-3';
 const LS = 'gonettaPadelEvento_v1';
 /* Logo Gonetta Go incorporato (da www.gonetta.it): funziona offline e non blocca il salvataggio del PNG */
 const LOGO_DATA = 'data:image/png;base64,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';
@@ -371,6 +375,9 @@ const FORMATS = {
   americano: { label:'Americana', couples:false, step:false,
     short:'Ti iscrivi da solo: a ogni turno cambi compagno e avversari.',
     how:'Giocatori singoli. A ogni turno compagni e avversari cambiano, così giochi con quasi tutti. Ogni risultato vale per la tua classifica personale: vittoria 3 punti, pareggio 1, sconfitta 0; a parità conta la differenza game. Ideale a punti (es. 24 punti totali: 15-9, 12-12…) o a tempo.' },
+  amgir: { label:'Americana a gironi', couples:false, step:false,
+    short:'Ti iscrivi da solo: gironi da 4 sullo stesso campo (3 partite, cambiando compagno ogni volta), poi fase finale in base alla classifica del girone.',
+    how:'Giocatori singoli divisi in gironi da 4, uno per campo (a serpentina sull’ordine dell’elenco; dopo puoi scambiare i giocatori tra i gironi). Nel girone si giocano 3 partite: ognuno fa coppia una volta con ciascuno degli altri. Classifica del girone: vittoria 3, pareggio 1, sconfitta 0, poi differenza game; a parità assoluta decidete voi l’ordine. Fase finale: i primi dei gironi in campo 1, i secondi in campo 2 e così via. Con “Gironi di livello” ogni campo rigioca 3 partite e chi vince il campo 1 è il campione; con “Match secco” si gioca una sola partita per campo, 1° e 4° contro 2° e 3°, e la coppia che vince il campo 1 è prima. Giocano 4 giocatori per campo: chi è in più resta riserva.' },
   mexicano: { label:'Mexicana', couples:false, step:true,
     short:'Ti iscrivi da solo: dopo il 1° turno gli accoppiamenti seguono la classifica, partite sempre più equilibrate.',
     how:'Come l’Americana, ma dal 2° turno gli accoppiamenti seguono la classifica del momento: sullo stesso campo giocano 1° e 4° contro 2° e 3°, poi 5° e 8° contro 6° e 7°, e così via. Le partite diventano via via più equilibrate. I turni si generano uno alla volta, a fine turno.' },
@@ -409,7 +416,7 @@ function defaults(){
     event:{ nome:'', data:new Date().toISOString().slice(0,10), ora:'19:00', durata:120,
       livello:'Go7.5 – Go10', livDa:'Go7.5', livA:'Go10', genere:'Misto', costo:15, prezzoTxt:'', prezzoAuto:true, tipo:'americano',
       campi:2, max:8, scoring:'punti', target:24, terzo:'super', matchMin:20, cambioMin:3,
-      timed:true, autoTime:true, link:'', formId:'', formEdit:'', formCouples:null, luogo:'Gonetta Go', note:'', contatto:'', premio:'', gironiN:2, qualificate:2, turni:0, mescola:false },
+      timed:true, autoTime:true, link:'', formId:'', formEdit:'', formCouples:null, luogo:'Gonetta Go', note:'', contatto:'', premio:'', gironiN:2, qualificate:2, turni:0, mescola:false, finaleAG:'livelli' },
     playersText:'', players:[], matches:[], gen:null, champ:null, timer:null, logo:null, roles:{},
     final:{ fmt:'square', style:'sport', title:'' } };
 }
@@ -508,6 +515,7 @@ function scoringLabel(){
 function neededTurni(){
   const e=E(), n=+e.max||0, c=Math.max(1,+e.campi||1), k=Math.floor(n/2), cu=Math.max(1,Math.min(c,Math.floor(k/2)));
   if (k<2) return null;
+  if (e.tipo==='amgir') return 3+(e.finaleAG==='secco'?1:3);
   if (e.tipo==='rr'){ const m=k*(k-1)/2; return Math.max(k%2?k:k-1, Math.ceil(m/cu)); }
   if (e.tipo==='gironi'){
     const G=Math.max(1,Math.min(+e.gironiN||1,Math.floor(k/2))); let m=0, maxS=0;
@@ -562,6 +570,12 @@ function autoNote(){
 function estimate(){
   const e=E(), f=F(), n=+e.max||0, c=Math.max(1,+e.campi||1), sl=slotMin()||1;
   const turni=Math.floor((+e.durata||0)/sl);
+  if (e.tipo==='amgir'){
+    const G=Math.min(c,Math.floor(n/4)); if (G<1) return {txt:'Servono almeno 4 giocatori.', warn:true};
+    const sec=e.finaleAG==='secco', need=3+(sec?1:3), extra=n-G*4;
+    return {txt:`${G} giron${G>1?'i':'e'} da 4 su ${G} camp${G>1?'i':'o'} → 3 partite di girone + ${sec?'1 match secco':'3 partite'} di fase finale: <b>${need} turni (${durLabel(need*sl)})</b>, hai tempo per ${turni} turni.`
+      +(extra>0?` ⚠️ Giocano ${G*4} giocatori (4 per campo): ${extra===1?'1 diventa riserva':extra+' diventano riserve'}.`:'')+(need>turni?' ⚠️ Tempo insufficiente.':''), warn:extra>0||need>turni};
+  }
   if (!f.couples){
     const cu=Math.min(c,Math.floor(n/4));
     if (cu<1) return {txt:'Servono almeno 4 giocatori.', warn:true};
@@ -590,7 +604,8 @@ function estimate(){
 /* Iscritti: i primi N (posti disponibili) sono titolari, gli altri riserve in ordine di iscrizione */
 function roster(){
   const f=F(), e=E(), all=parsePlayers(S.playersText,f.couples);
-  const cap = +e.max>0 ? (f.couples ? Math.floor(+e.max/2) : +e.max) : all.length;
+  let cap = +e.max>0 ? (f.couples ? Math.floor(+e.max/2) : +e.max) : all.length;
+  if (e.tipo==='amgir') cap=Math.floor(Math.min(cap, 4*Math.max(1,+e.campi||1))/4)*4;
   const tit=all.slice(0,cap), ris=all.slice(cap);
   return { all, tit, ris, cap, missing:Math.max(0,cap-tit.length), unit:f.couples?['coppia','coppie']:['giocatore','giocatori'] };
 }
@@ -665,6 +680,7 @@ function launchMsg(extra){
   if (e.luogo) L.push(`📍 ${e.luogo}`);
   L.push('');
   L.push(`🏆 Formula: *${f.label}*`);
+  if (e.tipo==='amgir') L.push(`🏁 Fase finale: *${e.finaleAG==='secco'?'match secco (1° e 4° contro 2° e 3°)':'gironi di livello'}*`);
   L.push(`🎯 Punteggio: ${scoringLabel()}`);
   L.push(`📊 Livello: ${levelLabel()}`);
   L.push(`👥 ${e.genere} · max ${e.max} giocatori`+(f.couples?` (${Math.floor(e.max/2)} coppie)`:''));
@@ -788,6 +804,7 @@ function generate(){
     case 'mexicano': nextMexicano(); break;
     case 'rr': { const list=[]; circle(ids).forEach((pairs,r)=>pairs.forEach(([x,y])=>list.push({a:[x],b:[y],round:r}))); schedule(list,0); break; }
     case 'gironi': genGironi(ids); break;
+    case 'amgir': { const G=Math.min(C,Math.floor(ids.length/4)); S.players=S.players.slice(0,G*4); genAmGir(S.players.map(p=>p.id)); break; }
     case 'kingX': { const cu=Math.min(C,Math.floor(ids.length/4)); S.gen.kx={cu, courts:[], queue:ids.slice(cu*4), pc:{}};
       for(let c=0;c<cu;c++) S.gen.kx.courts.push({fresh:ids.slice(c*4,c*4+4)}); createKingXRound(); break; }
     case 'king': { const cu=Math.min(C,Math.floor(ids.length/2)); S.gen.king={cu, order:ids.slice(0,cu*2), queue:ids.slice(cu*2)}; createKingRound(); break; }
@@ -850,6 +867,105 @@ function genGironi(ids){
   for(let r=0;r<maxR;r++) rr.forEach((rounds,g)=>(rounds[r]||[]).forEach(([x,y])=>list.push({a:[x],b:[y],round:r,phase:'girone',group:g})));
   schedule(list,0);
   S.gen.groups=groups; S.gen.stage='gironi';
+}
+/* Americana a gironi: gironi da 4 (uno per campo), 3 partite a compagni sempre diversi, poi fase finale per posizione */
+const AG3=[[0,3,1,2],[0,2,1,3],[0,1,2,3]];       // 1°+4° c. 2°+3°, poi 1°+3° c. 2°+4°, poi 1°+2° c. 3°+4°
+function agMatches(four,t0,extra){ return AG3.map(([a,b,c,d],r)=>newMatch(Object.assign({a:[four[a],four[b]],b:[four[c],four[d]],round:t0+r,turno:t0+r},extra))); }
+function agBuild(g){
+  S.matches=S.matches.filter(m=>!(m.phase==='girone'&&m.group===g));
+  S.matches.push(...agMatches(S.gen.groups[g],0,{phase:'girone',group:g,court:g+1}));
+  S.matches.sort((x,y)=>x.turno-y.turno||x.court-y.court);
+}
+function genAmGir(ids){
+  const G=Math.floor(ids.length/4), groups=Array.from({length:G},()=>[]);
+  ids.slice(0,G*4).forEach((id,i)=>{ const row=Math.floor(i/G), col=row%2===0?i%G:G-1-(i%G); groups[col].push(id); });
+  S.gen.groups=groups; S.gen.stage='gironi'; S.gen.force={}; S.gen.round=2;
+  groups.forEach((_,g)=>agBuild(g));
+}
+/* ordina per criteri (più alto meglio); a parità assoluta vale l'ordine deciso a mano (force), poi alfabetico.
+   eq = stessi criteri del precedente; tie = parità non ancora decisa */
+function agSort(list,crit,force){
+  const fi=id=>{ const i=(force||[]).indexOf(id); return i<0?1e9:i; }, same=(a,b)=>crit(a).every((v,j)=>v===crit(b)[j]);
+  const L=list.slice().sort((a,b)=>{ const x=crit(a), y=crit(b); for(let i=0;i<x.length;i++) if(x[i]!==y[i]) return y[i]-x[i]; return fi(a.id)-fi(b.id) || a.name.localeCompare(b.name); });
+  L.forEach((s,i)=>{ s.eq=i>0&&same(L[i-1],s)&&s.g>0; s.tie=s.eq&&(fi(s.id)===1e9||fi(L[i-1].id)===1e9); });
+  L.forEach((s,i)=>{ s.tieMark=s.tie||!!(L[i+1]&&L[i+1].tie); });
+  return L;
+}
+const agD = s => s.pf-s.ps;
+const agF = () => S.gen.force||(S.gen.force={});
+function agGroup(g){ const M=stats(m=>m.phase==='girone'&&m.group===g); return agSort(S.gen.groups[g].map(id=>M[id]).filter(Boolean), s=>[cls(s),agD(s)], agF()['g'+g]); }
+function agTier(p,T){ T=T||S.gen.groups.map((_,g)=>agGroup(g)); return agSort(T.map(t=>t[p]).filter(Boolean), s=>[cls(s),agD(s),s.pf], agF()['p'+p]); }
+function agOrder(){ const T=S.gen.groups.map((_,g)=>agGroup(g)); return [0,1,2,3].flatMap(p=>agTier(p,T)); }
+function agCourt(k){ const M=stats(m=>m.phase==='fin'&&m.group===k); return agSort(S.gen.courts[k].map(id=>M[id]).filter(Boolean), s=>[cls(s),agD(s)], agF()['f'+k]); }
+function agList(key){ const n=+key.slice(1); return key[0]==='g'?agGroup(n):key[0]==='p'?agTier(n):agCourt(n); }
+/* ↑ : porta il giocatore sopra quello con cui è a pari merito assoluto */
+function agUp(key,id){
+  const L=agList(key), i=L.findIndex(s=>s.id===id); if(i<1||!L[i].eq) return;
+  let a=i-1; while(a>0&&L[a].eq) a--; let b=i; while(b+1<L.length&&L[b+1].eq) b++;
+  const blk=L.slice(a,b+1).map(s=>s.id), j=i-a; [blk[j-1],blk[j]]=[blk[j],blk[j-1]];
+  agF()[key]=(agF()[key]||[]).filter(x=>!blk.includes(x)).concat(blk); save(); render();
+}
+function agClearForce(m){
+  const f=agF();
+  if (m.phase==='girone'){ delete f['g'+m.group]; [0,1,2,3].forEach(p=>delete f['p'+p]); }
+  if (m.phase==='fin') delete f['f'+m.group];
+}
+let agSel=null;
+function agSwap(id){
+  if (!S.gen||S.gen.stage!=='gironi') return;
+  if (!agSel||agSel===id){ agSel=agSel===id?null:id; render(); return; }
+  const G=S.gen.groups, g1=G.findIndex(x=>x.includes(agSel)), g2=G.findIndex(x=>x.includes(id));
+  if (g1===g2){ agSel=id; render(); return; }
+  if (S.matches.some(m=>m.phase==='girone'&&(m.group===g1||m.group===g2)&&m.done)){ agSel=null; render(); return toast('Questi gironi hanno già dei risultati: non posso scambiare i giocatori'); }
+  const a=agSel; G[g1][G[g1].indexOf(a)]=id; G[g2][G[g2].indexOf(id)]=a; agSel=null;
+  agBuild(g1); agBuild(g2); save(); render(); toast(`Scambiati ${nameOf(a)} e ${nameOf(id)}`);
+}
+function agStartFinal(){
+  const T=S.gen.groups.map((_,g)=>agGroup(g));
+  const ties=T.some(t=>t.some(s=>s.tie)) || [0,1,2,3].some(p=>agTier(p).some(s=>s.tie));
+  if (ties && !confirm('Ci sono giocatori a pari merito assoluto non ancora decisi (⚠️ nella Classifica). Proseguo con l’ordine mostrato?')) return false;
+  const O=agOrder().map(s=>s.id), sec=E().finaleAG==='secco', courts=[];
+  for(let k=0;k*4<O.length;k++) courts.push(O.slice(k*4,k*4+4));
+  courts.forEach((c,k)=>{
+    const lbl = sec ? (k?`Finale ${4*k+1}°–${4*k+4}° posto`:'🏆 Finale') : (k?`Girone ${4*k+1}°–${4*k+4}° posto`:'👑 Girone dei campioni');
+    const ms=agMatches(c,3,{phase:'fin',group:k,court:k+1,label:lbl});
+    S.matches.push(...(sec?ms.slice(0,1):ms));
+  });
+  S.gen.courts=courts; S.gen.fin=sec?'secco':'livelli'; S.gen.stage='fin'; S.gen.round=sec?3:5;
+  toast('Fase finale generata 🏁'); return true;
+}
+function agUndoFinal(){
+  const n=S.matches.filter(m=>m.phase==='fin'&&m.done).length;
+  if (!confirm(n?`Annullare la fase finale? Si perdono ${n} risultat${n===1?'o':'i'} già inseriti.`:'Annullare la fase finale e tornare ai gironi?')) return;
+  S.matches=S.matches.filter(m=>m.phase!=='fin'); S.gen.stage='gironi'; S.gen.courts=null; S.gen.fin=null; S.gen.round=2; save(); render();
+}
+const agFinLbl = () => (S.gen&&S.gen.fin||E().finaleAG)==='secco' ? 'match secco' : 'gironi di livello';
+function agGroupsCard(){
+  if (E().tipo!=='amgir'||!S.gen||!S.gen.groups||S.gen.stage!=='gironi') return '';
+  return `<section class="card fsec"><div class="sec-h"><span class="ic">🔀</span><div><h3>Gironi</h3><p class="hint" style="margin:0">Composti a serpentina sull’ordine dell’elenco. Per scambiare due giocatori tocca il primo e poi il secondo (solo finché i due gironi non hanno risultati).</p></div></div>
+    <div class="aggrid">${S.gen.groups.map((ids,g)=>`<div class="agg"><b>Girone ${GL(g)} · Campo ${g+1}</b>${ids.map(id=>`<button class="agp ${agSel===id?'on':''}" onclick="agSwap('${id}')">${esc(nameOf(id))}</button>`).join('')}</div>`).join('')}</div></section>`;
+}
+function agTable(list,key,base,canUp){
+  const sg=n=>n>0?'+'+n:n;
+  return `<div class="scroll"><table class="tbl"><thead><tr><th>#</th><th class="n">Giocatore</th><th>G</th><th>V</th><th>N</th><th>P</th><th>Game ±</th><th>Pt</th></tr></thead><tbody>${list.map((s,i)=>{ const d=agD(s);
+    return `<tr><td><span class="pos">${base+i+1}</span></td><td class="n">${esc(s.name)}${s.tieMark?' <span class="qtag" title="Pari merito assoluto: decidete voi l’ordine">⚠️ pari</span>':''}${s.eq&&canUp?` <button class="btn ghost sm agup" title="Sposta sopra" onclick="agUp('${key}','${s.id}')">↑</button>`:''}</td><td>${s.g}</td><td>${s.v}</td><td>${s.n}</td><td>${s.p}</td><td class="${d>0?'pos-d':d<0?'neg-d':''}">${sg(d)}</td><td><span class="ptb">${cls(s)}</span></td></tr>`; }).join('')}</tbody></table></div>`;
+}
+function agClassifica(){
+  const g0=S.gen.stage==='gironi', sec=(S.gen.fin||E().finaleAG)==='secco', sg=n=>n>0?'+'+n:n;
+  let h='';
+  if (!g0){
+    if (S.gen.fin==='secco') h+=`<section class="card fsec"><div class="sec-h"><span class="ic">🏆</span><div><h3>Fase finale · match secco</h3></div></div>${S.matches.filter(m=>m.phase==='fin').sort((a,b)=>a.court-b.court).map(m=>{ const r=m.done?result(m):null;
+      return `<div class="agc"><b>Campo ${m.court}</b> <small>posti ${4*m.group+1}–${4*m.group+4}</small><br><span class="${r&&r.w==='a'?'w':''}">${esc(teamName(m.a))}</span> <b>${r?esc(scoreStr(m)):'contro'}</b> <span class="${r&&r.w==='b'?'w':''}">${esc(teamName(m.b))}</span></div>`; }).join('')}</section>`;
+    else h+=`<div class="ggrid">${S.gen.courts.map((_,k)=>`<section class="card fsec"><div class="sec-h"><span class="ic gl">${k+1}</span><div><h3>${k?`Campo ${k+1} · posti ${4*k+1}–${4*k+4}`:'👑 Campo 1 · girone dei campioni'}</h3></div></div>${agTable(agCourt(k),'f'+k,4*k,true)}</section>`).join('')}</div>`;
+  }
+  h+=`<div class="ggrid">${S.gen.groups.map((_,g)=>`<section class="card fsec"><div class="sec-h"><span class="ic gl">${GL(g)}</span><div><h3>Girone ${GL(g)}</h3><p class="hint" style="margin:0">Campo ${g+1}</p></div></div>${agTable(agGroup(g),'g'+g,0,g0)}</section>`).join('')}</div>`;
+  if (g0){
+    const T=S.gen.groups.map((_,g)=>agGroup(g)), O=agOrder(), courts=[]; for(let k=0;k*4<O.length;k++) courts.push(O.slice(k*4,k*4+4));
+    const tiers=[0,1,2,3].map(p=>{ const L=agTier(p,T); return `<div class="agtier"><b>${p+1}${'°'} dei gironi</b>${L.map((s,i)=>`<span class="agtn">${i+1}. ${esc(s.name)} <small>${cls(s)} pt · ${sg(agD(s))}</small>${s.tieMark?' ⚠️':''}${s.eq?`<button class="btn ghost sm agup" title="Sposta sopra" onclick="agUp('p${p}','${s.id}')">↑</button>`:''}</span>`).join('')}</div>`; }).join('');
+    const cs=courts.map((c,k)=>`<div class="agc"><b>Campo ${k+1}</b> <small>posti ${4*k+1}–${4*k+4}</small><br>${sec&&c.length===4?`${esc(c[0].name)} / ${esc(c[3].name)} <b>contro</b> ${esc(c[1].name)} / ${esc(c[2].name)}`:c.map(s=>esc(s.name)).join(' · ')}</div>`).join('');
+    h+=`<section class="card fsec"><div class="sec-h"><span class="ic">🏁</span><div><h3>Fase finale · ${sec?'match secco':'gironi di livello'} (anteprima)</h3><p class="hint" style="margin:0">Ordine tra i pari posizione dei gironi: punti, differenza game, game fatti. A parità assoluta decidete con ↑.</p></div></div>${tiers}<h3 style="margin:14px 0 4px">Campi</h3>${cs}</section>`;
+  }
+  return h;
 }
 function groupStandings(g){ const set=new Set(S.gen.groups[g]); return standings(S.gen.groups[g], m=>m.phase==='girone'&&set.has(m.a[0])); }
 function koLabel(size){ return {2:'Finale',4:'Semifinale',8:'Quarti di finale',16:'Ottavi di finale'}[size] || 'Turno a eliminazione'; }
@@ -1001,6 +1117,7 @@ function currentPending(){
     if (S.gen.stage==='ko') return S.matches.filter(m=>m.phase==='ko'&&m.koRound===S.gen.ko.r&&!m.done);
     return [];
   }
+  if (t==='amgir') return S.matches.filter(m=>m.phase===(S.gen.stage==='gironi'?'girone':'fin')&&!m.done);
   if (isLad(t)) return S.matches.filter(m=>m.round===S.gen.round&&!m.done);
   return S.matches.filter(m=>m.turno===S.gen.round&&!m.done);
 }
@@ -1013,6 +1130,7 @@ function nextStep(){
     case 'kingX': ok=nextKingX(); break;
     case 'ladder': case 'ladderS': case 'ladderV': ok=nextLadder(); break;
     case 'gironi': if(S.gen.stage==='gironi'){ startKO(); ok=true; } else ok=nextKO(); break;
+    case 'amgir': if(S.gen.stage==='gironi') ok=agStartFinal(); break;
   }
   if (ok){ save(); render(); const last=$('.turno:last-of-type'); if(last) last.scrollIntoView({behavior:'smooth'}); }
 }
@@ -1039,6 +1157,19 @@ function sameRank(a,b,filter){
 function finalRanking(){
   const t=E().tipo, M=stats();
   const val = s => isKing(t) ? `${s.kp} pt` : isLad(t) ? `${s.v} V` : `${cls(s)} pt`;
+  if (t==='amgir' && S.gen && S.gen.groups){
+    if (S.gen.stage!=='fin') return agOrder().map((s,i)=>({pos:i+1,name:s.name,val:`${cls(s)} pt`,tie:false}));
+    const out=[];
+    S.gen.courts.forEach((c,k)=>{
+      if (S.gen.fin==='secco'){
+        const m=S.matches.find(x=>x.phase==='fin'&&x.group===k); if(!m) return;
+        const r=m.done?result(m):null, bw=r&&r.w==='b', d=!r||r.w==='d';
+        out.push({pos:2*k+1,name:teamName(bw?m.b:m.a),val:!r?'da giocare':k?`Campo ${k+1}`:'Campioni',tie:false});
+        out.push({pos:d?2*k+1:2*k+2,name:teamName(bw?m.a:m.b),val:!r?'da giocare':k?`Campo ${k+1}`:d?'Campioni':'Finalisti',tie:d});
+      } else agCourt(k).forEach((s,i)=>out.push({pos:4*k+i+1,name:s.name,val:`${cls(s)} pt`,tie:s.tie}));
+    });
+    return out;
+  }
   if (t==='gironi' && S.gen && S.gen.groups){
     const tables=S.gen.groups.map((_,g)=>groupStandings(g)), gpos={};
     tables.forEach(tb=>tb.forEach((s,i)=>gpos[s.id]=i));
@@ -1064,7 +1195,7 @@ function finalText(){
   const wn=win.name.replace(/ \/ /g,' e '), art=/^[aeiouAEIOUÈÉ]/.test(wn)?'ad':'a';
   const played=S.matches.filter(m=>m.done).length;
   const L=[`🏆 *Complimenti ${art} ${wn}!* 👏`, `Primo posto all’evento *${title}* (${f.label})`, `📅 ${cap(fmtDateLong(e.data))}`, '',
-    `📊 ${R.length} ${f.couples?'coppie':'giocatori'} · ${played} partite · ${durLabel(e.durata)} di padel`, ''];
+    `📊 ${f.couples?R.length:S.players.length} ${f.couples?'coppie':'giocatori'} · ${played} partite · ${durLabel(e.durata)} di padel`, ''];
   R.forEach((r,i)=>L.push(`${i<3?med[i]:r.pos+'.'} ${i<3?'*'+r.name+'*':r.name}`+(/posto$/i.test(r.val)?'':` — ${r.val}`)));
   L.push(...champFinalLines());
   if (e.premio) L.push('', `🎁 Premi: ${e.premio}`);
@@ -1170,10 +1301,11 @@ function viewLancio(){
     section('🏆','Formula e partecipanti',
       sel('tipo','Tipologia',Object.keys(FORMATS).map(k=>[k,fmtOf(k).label]),true,2)+
       (e.tipo==='gironi'?fld('gironiN','Numero gironi','number','min="1" max="8"',1)+fld('qualificate','Qualificate per girone','number','min="1" max="4"',1):'')+
+      (e.tipo==='amgir'?sel('finaleAG','Fase finale',[['livelli','Gironi di livello (3 partite)'],['secco','Match secco (1 partita)']],true,2):'')+
       (e.tipo==='americano'?fld('turni',`Numero turni (0 = auto: ${plannedTurni()})`,'number','min="0"',2):'')+
       sel('genere','Genere',[['Maschile','Maschile'],['Femminile','Femminile'],['Misto','Misto'],['Open','Open']],true,2)+
       levelField()+
-      fld('max','Giocatori (max)','number','min="4" step="'+(F().couples?2:1)+'"',2)+
+      fld('max','Giocatori (max)','number','min="4" step="'+(F().couples?2:e.tipo==='amgir'?4:1)+'"',2)+
       fld('campi','Campi','number','min="1" max="12"',2)+
       `<p class="hint s4" style="margin:0"><span class="pill">${F().couples?'coppie fisse':'singoli'}</span> ${F().how}</p>`+ladderWarn()) +
     section('⏱️','Punteggio e tempi',
@@ -1238,7 +1370,7 @@ function gameHeader(){
     ${tot?`<div class="gh-prog">
       <div class="gh-num"><b>${done}</b> / ${tot} partite</div>
       <div class="bar"><i style="width:${pct}%"></i></div>
-      <div class="gh-cur">${cur<0?'✅ Tutte le partite giocate':`▶ Turno ${cur+1} · ${turnoTime(cur)}`}</div>
+      <div class="gh-cur">${cur<0?(e.tipo==='amgir'&&S.gen&&S.gen.stage==='gironi'?'✅ Gironi completati: genera la fase finale':'✅ Tutte le partite giocate'):`▶ Turno ${cur+1} · ${turnoTime(cur)}`}</div>
     </div>`:''}
   </div>`;
 }
@@ -1296,7 +1428,8 @@ function viewPartecipanti(){
   const sameFmt = !S.gen || S.gen.tipo===e.tipo;
   const Q=+e.qualificate||1;
   const info = e.tipo==='gironi' ? `🏆 <b>${+e.gironiN||1} gironi</b> · ${Q===1?'passa la prima':'passano le prime '+Q} di ogni girone`
-    : e.tipo==='americano' ? `🔁 <b>${+e.turni||plannedTurni()} turni</b>${+e.turni?'':' (automatico)'}` : '';
+    : e.tipo==='americano' ? `🔁 <b>${+e.turni||plannedTurni()} turni</b>${+e.turni?'':' (automatico)'}`
+    : e.tipo==='amgir' ? `🔀 <b>Gironi da 4</b> a serpentina sull’ordine dell’elenco · fase finale: <b>${agFinLbl()}</b>` : '';
   const opts =
     (info?`<div class="geninfo"><span>${info}</span><a href="#" onclick="S.tab='lancio';save();render();return false">Modifica nel Lancio</a></div>`:'')+
     `<label class="switch"><input type="checkbox" data-k="mescola" ${e.mescola?'checked':''}><span class="sl"></span><span class="st">Mescola a caso</span></label>`;
@@ -1378,7 +1511,7 @@ function viewTurni(){
   const o=byTurno(), turns=Object.keys(o).map(Number).sort((a,b)=>a-b), cur=currentTurno();
   const resting = t => { const inT=new Set(o[t].flatMap(ents)); return S.players.filter(p=>!inT.has(p.id)).map(p=>p.name); };
   const nav=`<div class="tnav">${turns.map(t=>{ const d=o[t].every(m=>m.done); return `<button class="tchip ${d?'d':''} ${t===cur?'c':''}" onclick="jumpT(${t})">T${t+1}${d?' ✓':''}</button>`; }).join('')}</div>`;
-  let html=nav+turns.map(t=>{
+  let html=nav+agGroupsCard()+turns.map(t=>{
     const ms=o[t].sort((a,b)=>a.court-b.court), done=ms.every(m=>m.done), rest=resting(t), open=!done||openT.has(t);
     const st = done?['done','Completato']:t===cur?['live','In corso']:['next','Da giocare'];
     const body = open
@@ -1403,7 +1536,13 @@ function viewTurni(){
 function nextBox(){
   const t=E().tipo, f=F(), pend=currentPending().length;
   let title, btn, extra='';
-  if (t==='gironi' && S.gen.stage==='gironi'){ title='Fase finale'; btn='🏁 Genera tabellone'; }
+  if (t==='amgir' && S.gen.stage==='gironi'){ title=`Fase finale (${agFinLbl()})`; btn='🏁 Genera la fase finale'; extra=`<button class="btn ghost sm" onclick="sub('classifica')">👀 Anteprima campi</button>`; }
+  else if (t==='amgir'){
+    const undo='<button class="btn ghost sm" onclick="agUndoFinal()">↩︎ Annulla fase finale</button>';
+    if (currentTurno()<0) return `<div class="nextbox ok"><div><b>🏆 Evento concluso!</b><p class="hint" style="margin:2px 0 0">Vai a 3 · Finale per la grafica e il testo della classifica.</p></div><div class="row">${undo}<button class="btn" onclick="go('finale')">Vai alla finale →</button></div></div>`;
+    return `<div class="nextbox"><div><b>Fase finale in corso · ${agFinLbl()}</b><p class="hint" style="margin:2px 0 0">Mancano ${pend} risultat${pend===1?'o':'i'}.</p></div><div class="row">${undo}</div></div>`;
+  }
+  else if (t==='gironi' && S.gen.stage==='gironi'){ title='Fase finale'; btn='🏁 Genera tabellone'; }
   else if (t==='gironi' && S.gen.stage==='ko'){ title='Tabellone'; btn='➡️ Turno successivo del tabellone'; }
   else if (t==='gironi' && S.gen.stage==='fine') return `<div class="nextbox ok"><div><b>🏆 Torneo concluso!</b><p class="hint" style="margin:2px 0 0">Vai a 3 · Finale per la grafica e il testo della classifica.</p></div><button class="btn" onclick="go('finale')">Vai alla finale →</button></div>`;
   else if (f.step){ title=`Turno ${maxTurno()+2}`; btn=`➡️ Genera turno ${maxTurno()+2}`; extra=`<span class="hint">Turni previsti: ~${plannedTurni()}</span>${t==='mexicano'?`<button class="btn ghost sm" onclick="undoLastRound()">↩︎ Annulla ultimo turno</button>`:''}`; }
@@ -1427,6 +1566,7 @@ function statTable(list, opts={}){
 function rulesNote(){
   const t=E().tipo;
   if (isKing(t)) return (t==='kingX'?'Classifica individuale. ':'')+'Ordine: punti campo (vittoria sul campo 1 = più punti) → vittorie → differenza game.';
+  if (t==='amgir') return 'Gironi: vittoria 3, pareggio 1, sconfitta 0, poi differenza game; a parità assoluta decidete voi con ↑. Fase finale: '+((S.gen&&S.gen.fin||E().finaleAG)==='secco'?'match secco, 1° e 4° contro 2° e 3°: chi vince il campo 1 è primo (serve un vincitore).':'i primi in campo 1, i secondi in campo 2…: ogni campo rigioca 3 partite, chi vince il campo 1 è il campione.');
   if (isLad(t)) return 'La classifica è la posizione sulla scala.'+(F().ladder?' Nei turni pari la 1ª e l’ultima giocano la Sfida degli estremi.':'');
   return 'Pt: vittoria 3, pareggio 1, sconfitta 0. A parità di punti: differenza game'+(FORMATS[t].couples?' → scontro diretto.':' → game fatti.');
 }
@@ -1439,6 +1579,7 @@ function viewClassifica(){
   if (!S.matches.length) return `<div class="card empty"><div style="font-size:40px">📊</div>La classifica comparirà dopo aver generato le partite.</div>`;
   const t=E().tipo;
   let html=`<div class="rules">ℹ️ ${rulesNote()}</div>`;
+  if (t==='amgir' && S.gen && S.gen.groups) return html+agClassifica();
   if (t==='gironi'){
     const Q=+E().qualificate||1;
     html+=`<div class="ggrid">`+S.gen.groups.map((_,g)=>`<section class="card fsec"><div class="sec-h"><span class="ic gl">${GL(g)}</span><div><h3>Girone ${GL(g)}</h3><p class="hint" style="margin:0">Passano le prime ${Q}</p></div></div>${statTable(groupStandings(g),{noMedal:true,qualify:Q})}</section>`).join('')+`</div>`;
@@ -1475,7 +1616,7 @@ function viewFinale(){
       <div class="gh-t">${esc(S.final.title||e.nome||'Evento padel')}</div>
       <div class="gh-s">📅 ${cap(fmtDateShort(e.data))} · 🎾 ${played} partite giocate · 👥 ${S.players.length} ${f.couples?'coppie':'giocatori'}</div>
     </div>
-    <div class="champ"><span class="cr">🏆</span><div><small>${f.couples?'Vincitori':'Vincitore'}</small><b>${esc(R[0].name)}</b><em>${esc(R[0].val)}</em></div></div>
+    <div class="champ"><span class="cr">🏆</span><div><small>${f.couples||R[0].name.includes(' / ')?'Vincitori':'Vincitore'}</small><b>${esc(R[0].name)}</b><em>${esc(R[0].val)}</em></div></div>
   </div>`;
   const ranking = `<ol class="frank">${R.map((r,i)=>`<li class="${i<3?'t'+(i+1):''}"><span class="fp">${i<3?med[i]:r.pos}</span><span class="fn">${esc(r.name)}</span><span class="fv">${esc(r.val)}</span></li>`).join('')}</ol>`;
   return champBadge() + banner +
@@ -1643,7 +1784,7 @@ async function drawPosterLight(){
     rr(x,X,Y,cw2,ch,rad); x.fillStyle='#fff'; x.fill(); x.restore();
     x.save(); rr(x,X,Y,cw2,ch,rad); x.clip(); x.fillStyle=bars[i-1]; x.fillRect(X,Y,story?14:10,ch); x.restore();
     const px=X+(story?40:32), pw=cw2-(story?70:56), lsz=story?24:19;
-    x.font=`800 ${lsz}px ${FF}`; x.fillStyle=MID; ls('3px'); x.fillText(`${i+1}° POSTO`,px,Y+(story?54:38)); ls('0px');
+    x.font=`800 ${lsz}px ${FF}`; x.fillStyle=MID; ls('3px'); x.fillText(`${r.pos||i+1}° POSTO`,px,Y+(story?54:38)); ls('0px');
     x.font=`700 ${lsz}px ${FF}`; x.fillStyle=MUTED; x.textAlign='right'; x.fillText(/posto$/i.test(r.val)?'':r.val,X+cw2-(story?28:22),Y+(story?54:38)); x.textAlign='left';
     const lines=r.name.split(' / '); x.fillStyle=NAVY;
     if (lines.length>1){ const s=Math.min(...lines.map(l=>fit(x,l,pw,story?34:26,800,16))); x.font=`800 ${s}px ${FF}`;
@@ -1928,7 +2069,7 @@ document.addEventListener('input', ev=>{
     if (k==='prezzoTxt'){ E().prezzoAuto=false; updPrezzoFld(); }
     if (k==='costo') updPrezzoFld();
     if (k==='matchMin'||k==='cambioMin') E().autoTime=false;
-    else if (['durata','tipo','campi','max','timed','gironiN','qualificate'].includes(k)) applyAuto();
+    else if (['durata','tipo','campi','max','timed','gironiN','qualificate','finaleAG'].includes(k)) applyAuto();
     if (k==='livDa'||k==='livA') normLevel(k);
     { const n=$('#autonote'); if(n) n.innerHTML=autoNote();
       const auto=E().timed&&E().autoTime;
@@ -1962,9 +2103,9 @@ document.addEventListener('change', ev=>{
 function saveMatch(id){
   const m=S.matches.find(x=>x.id===id); const r=result(m);
   if (!r) return toast('Inserisci il punteggio');
-  const needWinner = isKing(E().tipo) || m.phase==='ko';
+  const needWinner = isKing(E().tipo) || m.phase==='ko' || (m.phase==='fin'&&S.gen&&S.gen.fin==='secco');
   if (needWinner && r.w==='d') return toast('Qui serve un vincitore: niente pareggi');
-  m.done=true; save();
+  m.done=true; if (E().tipo==='amgir'&&S.gen) agClearForce(m); save();
   const y=window.scrollY; render(); window.scrollTo(0,y);
   const left=S.matches.filter(x=>x.turno===m.turno&&!x.done).length;
   toast(left?'Risultato salvato ✅':`Turno ${m.turno+1} completato! 🎉`);
@@ -2370,13 +2511,21 @@ async function cloudSaveCurrent(){
 }
 /* ---- salvataggio automatico ----
    Gli eventi già nell'archivio si salvano da soli pochi secondi dopo ogni modifica (anche quelli non aperti).
+   Tutto resta allineato: ogni evento o campionato di questo dispositivo entra nell'archivio da solo appena ha un nome
+   (non per lo Staff, che non crea eventi). Salvataggio e ricezione automatici sono sempre attivi.
    Senza connessione le modifiche restano qui e partono appena la rete torna. Un evento in conflitto
    non si salva più da solo finché non si sceglie quale versione tenere. */
 var CLA={ t:null, busy:false, again:false, err:'', clash:{}, news:0 };
-const cloudAutoOn = () => gsReady() && gsConf().auto!==false;
+const cloudAutoOn = () => gsReady();
 function cloudAutoSoon(){ if(!CLA||!cloudAutoOn()) return; clearTimeout(CLA.t); CLA.t=setTimeout(cloudAuto,4000); }
 function cloudAutoKeys(){
-  return Object.keys(CL()).filter(k=>/^(ev|ch):/.test(k) && !CLA.clash[k] && !(CL_LIST[k]&&CL_LIST[k].del) && !(CLA.denied&&CLA.denied[k]) && !(k.startsWith('ev:')&&cloudRO(ckObj(k))) && ckLocal(k)==='ahead');
+  const ok = k => !CLA.clash[k] && !(CL_LIST[k]&&CL_LIST[k].del) && !(CLA.denied&&CLA.denied[k]);
+  const add=[];
+  if (!isStaff()){
+    allEvents().forEach(s=>{ const k='ev:'+s.id; if (!s.blank && (s.event.nome||'').trim() && ckLocal(k)==='new' && ok(k)) add.push(k); });
+    Object.values(CH()).forEach(c=>{ const k='ch:'+c.id; if ((c.nome||'').trim() && ckLocal(k)==='new' && ok(k)) add.push(k); });
+  }
+  return add.concat(Object.keys(CL()).filter(k=>/^(ev|ch):/.test(k) && !CLA.clash[k] && !(CL_LIST[k]&&CL_LIST[k].del) && !(CLA.denied&&CLA.denied[k]) && !(k.startsWith('ev:')&&cloudRO(ckObj(k))) && ckLocal(k)==='ahead'));
 }
 async function cloudAuto(){
   if (!cloudAutoOn()||!cloudName()) return;
@@ -2471,7 +2620,7 @@ async function cloudRelease(){
    L'evento aperto segue l'archivio se qui non ci sono modifiche, o se è gestito da altri; un avviso dice cosa è cambiato.
    Gli eventi eliminati su questo dispositivo non tornano da soli (DB.cloudSkip). */
 const CSKIP = () => DB.cloudSkip||(DB.cloudSkip={});
-const cloudPullOn = () => gsReady() && gsConf().pull!==false;
+const cloudPullOn = () => gsReady();
 const nowHMS = () => new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
 /* avviso in alto: kind = info | warn | ok; acts = [[etichetta, codice onclick]] */
 let ntcT;
@@ -2628,7 +2777,7 @@ async function cloudDelRemote(k){
 function cloudOldScript(){
   modal(`<h2>🗑 Eliminato dall’archivio</h2><p>Fatto. Però lo script Google è di una versione precedente: gli altri dispositivi <b>non</b> lo toglieranno da soli.</p><p>Aggiorna lo script (una volta sola) perché le prossime cancellazioni arrivino a tutti.</p><button class="btn sec sm" onclick="cloudHelp()">🛠️ Come aggiornare lo script</button>`);
 }
-/* scelta: solo da qui o per tutti */
+/* eliminare ciò che è nell'archivio vale sempre per tutti: locale e archivio restano allineati */
 let DEL_BUSY=false;
 function canDel(k){
   const me=myMe(); if (!me||me.role==='admin') return true;
@@ -2637,19 +2786,19 @@ function canDel(k){
 }
 function delAsk(k,title,localTxt,allTxt){
   const o=ckObj(k), own=k.startsWith('ev:')?ownerOf(o):null, other=(own&&!isMine(own))||!canDel(k);
+  if (other) return modal(`<h2>🗑 ${title}</h2>
+   <p class="note warn">${!canDel(k) ? (isStaff()?'Come Staff non puoi eliminare eventi o campionati.':'Puoi eliminare solo ciò che hai creato tu: per questo chiedi a un amministratore.') : `Lo gestisce <b>${esc(own.by||'un collega')}</b>: per eliminarlo chiedi a lui, oppure prendi tu la gestione.`}</p>`);
   modal(`<h2>🗑 ${title}</h2>
-   <p>È nell’archivio condiviso: lo elimino per tutti o solo da questo dispositivo?</p>
+   <p>È nell’archivio condiviso: lo elimino per tutti, da qui e dagli altri dispositivi.</p>
    <div class="row" id="delBtns">
-     ${other?'':`<button class="btn" onclick="delDo('${k}',true)">🗑 Elimina per tutti</button>`}
-     <button class="btn sec" onclick="delDo('${k}',false)">📱 Solo da questo dispositivo</button>
+     <button class="btn danger" onclick="delDo('${k}',true)">🗑 Elimina per tutti</button>
      <button class="btn ghost" onclick="closeModal()">Annulla</button></div>
-   ${other?`<p class="note warn">${!canDel(k) ? (isStaff()?'Come Staff puoi toglierlo solo da questo dispositivo.':'Puoi eliminare per tutti solo ciò che hai creato tu: per questo chiedi a un amministratore.') : `Lo gestisce <b>${esc(own.by||'un collega')}</b>: per eliminarlo per tutti chiedi a lui, oppure prendi tu la gestione.`}</p>`:''}
-   <p class="hint"><b>Per tutti</b>: ${allTxt} Chi lo ha aperto con modifiche non salvate potrà tenerlo.<br><b>Solo da qui</b>: ${localTxt}</p>`);
+   <p class="hint">${cap(allTxt)} Chi lo ha aperto con modifiche non salvate potrà tenerlo.</p>`);
 }
 async function delDo(k,all){
   if (DEL_BUSY) return;
   const [t,id]=k.split(':');
-  if (!all){ closeModal(); if(t==='ev') evDelLocal(id,true); else champDelLocal(id,true); return; }
+  if (!all) return;
   if (!needName()) return;
   DEL_BUSY=true; const b=$('#delBtns'); if(b) b.innerHTML='<button class="btn" disabled>⏳ Elimino…</button>';
   let ok;
@@ -2749,8 +2898,7 @@ function renderCloud(){
    ${nClash?`<div class="note warn">⚠️ ${nClash} element${nClash===1?'o è stato modificato':'i sono stati modificati'} sia qui sia nell’archivio: premi “Scegli” per decidere quale versione tenere.</div>`:''}
    ${evs.length?`<div class="evsec">Eventi</div>${evs.map(cloudRow).join('')}`:'<p class="hint">Nessun evento.</p>'}
    ${chs.length?`<div class="evsec">Campionati</div>${chs.map(cloudRow).join('')}`:''}
-   <label class="chk" style="margin-top:10px;padding-top:0;align-items:flex-start;gap:8px;font-weight:400"><input type="checkbox" style="margin-top:3px" ${cloudAutoOn()?'checked':''} onchange="setCloudAuto(this.checked)"> <span><b>Salvataggio automatico</b> su questo dispositivo: gli eventi già nell’archivio si salvano da soli dopo ogni modifica; senza rete, appena torna.</span></label>
-   <label class="chk" style="margin-top:6px;padding-top:0;align-items:flex-start;gap:8px;font-weight:400"><input type="checkbox" style="margin-top:3px" ${cloudPullOn()?'checked':''} onchange="setCloudPull(this.checked)"> <span><b>Ricevi gli aggiornamenti da solo</b>: ogni minuto (ogni 20 secondi in diretta) scarico le modifiche dei colleghi. Se cambia l’evento che hai aperto, ti avviso.${CLA.live?' Ultimo controllo alle '+CLA.live+'.':''}</span></label>
+   <p class="hint" style="margin-top:10px">🔄 <b>Sempre allineato</b>: eventi e campionati entrano nell’archivio appena hanno un nome e ogni modifica si salva da sola (senza rete, appena torna). Le modifiche dei colleghi arrivano ogni minuto (ogni 20 secondi in diretta).${CLA.live?' Ultimo controllo alle '+CLA.live+'.':''}</p>
    <p class="hint">La prima volta un evento si condivide con ☁️ in alto (o “Salva”). Il pallino di ☁️ dice lo stato: 🟢 salvato, 🟠 da salvare, 🔴 da scegliere, 🔵 novità dai colleghi. Chi gestisce la serata tocca <b>✋ Prendo in gestione</b> in cima all’evento: gli altri lo vedono in diretta, in sola lettura. Senza gestore, se due persone modificano lo stesso evento, chi salva per secondo sceglie quale versione tenere. Un evento eliminato <b>per tutti</b> sparisce anche dagli altri dispositivi.</p>`;
 }
 async function cloudDo(k,dir){
