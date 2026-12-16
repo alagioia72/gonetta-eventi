@@ -45,6 +45,11 @@ header .evsw .car{position:absolute;right:9px;top:50%;transform:translateY(-50%)
 #updbar .ub{display:flex;gap:6px}#updbar .btn.sm{background:var(--dark);color:#fff;border-color:var(--dark)}#updbar .btn.ghost{background:transparent;color:var(--dark)}
 .teamadd{display:flex;gap:6px;flex-wrap:wrap}.teamadd input{flex:1;min-width:140px}.tmrole{width:auto;padding:6px 8px;font-size:13px}
 body.locked{overflow:hidden}
+#evveil{position:fixed;left:0;right:0;bottom:0;top:var(--toph,101px);z-index:40;background:rgba(238,242,250,.72);backdrop-filter:blur(2px);display:flex;align-items:flex-start;justify-content:center;padding:70px 16px 0}
+#evveil .vb{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px rgba(32,37,80,.15);padding:16px 20px;display:flex;gap:12px;align-items:center;font-weight:600;color:var(--navy)}
+#evveil .spin{width:22px;height:22px;border-radius:50%;border:3px solid #d8e0ee;border-top-color:var(--navy);animation:evspin .8s linear infinite}@keyframes evspin{to{transform:rotate(360deg)}}
+.mgc{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}.mgc>b{display:block;margin-bottom:6px;font-size:14px}
+.mgc .btn{text-transform:none;letter-spacing:0;font-weight:600;text-align:left;white-space:normal;flex:1;min-width:140px}.mgc .btn.on{background:var(--dark);color:var(--lime);border-color:var(--dark)}
 #gate{position:fixed;inset:0;z-index:45;background:linear-gradient(160deg,var(--dark),var(--navy));display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
 .gatebox{background:#fff;border-radius:18px;padding:26px 22px;max-width:440px;width:100%;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.3)}
 .gatebox h1{font-size:20px;margin:6px 0 14px;color:var(--dark)}
@@ -366,7 +371,7 @@ label small{font-weight:600;text-transform:none;letter-spacing:0;color:var(--mut
    I dati sono salvati nel browser (localStorage).
    ========================================================= */
 /* versione dell'app: cambia a ogni consegna. Online l'app confronta la sua con quella pubblicata e invita ad aggiornare. */
-const APP_VER = '2026.12.15-6';
+const APP_VER = '2026.12.16-2';
 const LS = 'gonettaPadelEvento_v1';
 /* Logo Gonetta Go incorporato (da www.gonetta.it): funziona offline e non blocca il salvataggio del PNG */
 const LOGO_DATA = 'data:image/png;base64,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';
@@ -2361,7 +2366,7 @@ function ckState(k,R){
   if (!R) return o ? (c?'gone':'local') : null;
   if (!o) return 'remote';
   const L=ckSig(k,o);
-  if (R.meta&&R.meta.sig===L){ CL()[k]={ver:R.ver,sig:L}; return 'synced'; }
+  if (R.meta&&R.meta.sig===L){ CL()[k]={ver:R.ver,sig:L}; BASE()[k]=mgClone(mgNorm(k,o)); return 'synced'; }
   if (c&&R.ver===c.ver) return L===c.sig?'synced':'ahead';
   return c&&L===c.sig ? 'behind' : 'clash';
 }
@@ -2405,7 +2410,7 @@ async function cloudPut(items){
   for (let i=0;i<items.length;i+=8){           // a gruppi, per non mandare file enormi in un colpo solo
     const part=items.slice(i,i+8), d=await gsPost({ action:'dbPut', by:cloudName(), items:part });
     part.forEach(it=>{ const r=d.items[it.k]; if(!r) return;
-      if (r.ok){ CL()[it.k]={ ver:r.ver, sig:it.meta.sig }; delete CLA.clash[it.k]; delete CLA.denied[it.k]; }
+      if (r.ok){ CL()[it.k]={ ver:r.ver, sig:it.meta.sig }; if(/^(ev|ch):/.test(it.k)) BASE()[it.k]=mgClone(it.data); delete CLA.clash[it.k]; delete CLA.denied[it.k]; delete CLA.mergeP[it.k]; }
       else if (r.denied){ CLA.denied[it.k]=r.error;
         if (it.k.startsWith('ev:')&&CLA.noticed['den'+it.k]!==r.error){ CLA.noticed['den'+it.k]=r.error;
           notice('⛔',`<b>Modifica non salvata nell’archivio</b>: ${esc(r.error)}.<small>Riprendi la versione dell’archivio per continuare a lavorare in sincronia.</small>`,'warn',true,[['⬇️ Riprendi la versione dell’archivio',`cloudUndoDenied('${it.k}')`]]); } }
@@ -2429,15 +2434,168 @@ function cloudApply(k,r){
     const ev=Object.assign(evNorm(x), id===S.id?{tab:S.tab,sub:S.sub,timer:S.timer}:{}, {logo:null,roles:null});
     DB.events[id]=ev;
     if (id===S.id) S=hydrate(ev);
-    CL()[k]={ ver:r.ver, sig:ckSig(k,ev) };
+    CL()[k]={ ver:r.ver, sig:ckSig(k,ev) }; BASE()[k]=mgClone(evNorm(x)); delete CLA.mergeP[k];
   } else if (t==='ch'){
-    CH()[id]=x; CL()[k]={ ver:r.ver, sig:ckSig(k,x) };
+    CH()[id]=x; CL()[k]={ ver:r.ver, sig:ckSig(k,x) }; BASE()[k]=mgClone(x); delete CLA.mergeP[k];
   } else if (t==='common'){
     const cs=strSig(canon({ roles:x.roles||{}, logo:x.logo||null }));
     DB.roles=Object.assign({}, x.roles||{}, DB.roles||{}); S.roles=DB.roles;
     if (x.logo&&!DB.logo){ DB.logo=S.logo=x.logo; applyLogo(); }
     CL()[k]={ ver:r.ver, sig:cs };
   }
+}
+/* ---- unione automatica ----
+   Per ogni elemento dell'archivio il dispositivo tiene l'ultima versione comune (BASE). Se un evento è stato
+   modificato sia qui sia nell'archivio, confronta le due modifiche con quella: ciò che è cambiato da una parte sola
+   si unisce da solo; si chiede di scegliere solo dove sono cambiate le stesse cose da entrambe le parti.
+   Iscritti: si uniscono riga per riga. Partite: una per una; se da una parte le partite sono state rigenerate
+   (o i giocatori cambiati) e dall'altra toccate, "partite generate" si sceglie in blocco. */
+const BASE = () => DB.cloudBase||(DB.cloudBase={});
+const mgClone = v => v===undefined ? undefined : JSON.parse(JSON.stringify(v));
+const mgEq = (a,b) => canon(a)===canon(b);
+const mgObj = v => !!v && typeof v==='object' && !Array.isArray(v);
+const mgNorm = (k,o) => k.startsWith('ev:') ? evNorm(o) : o;
+const mgIdArr = v => Array.isArray(v) && v.every(x=>mgObj(x)&&x.id!=null);
+function mgLines(b,l,r){
+  const sp=s=>String(s||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean), key=x=>x.toLowerCase().replace(/\s+/g,' ');
+  const B=sp(b), L=sp(l), R=sp(r), has=(A,x)=>A.some(y=>key(y)===key(x));
+  const out=[], seen=new Set();
+  [...R,...L].forEach(x=>{ const k=key(x); if (seen.has(k)) return;
+    if (has(B,x) && (!has(L,x)||!has(R,x))) return;        // tolto da una delle due parti
+    seen.add(k); out.push(x); });
+  return out.join('\n');
+}
+function mg3(b,l,r,path,conf){
+  if (mgEq(l,r)) return mgClone(l);
+  if (mgEq(b,l)) return mgClone(r);
+  if (mgEq(b,r)) return mgClone(l);
+  if (path[path.length-1]==='playersText' && typeof l==='string' && typeof r==='string') return mgLines(b,l,r);
+  if (mgObj(l)&&mgObj(r)){ const B=mgObj(b)?b:{}, out={};
+    new Set([...Object.keys(l),...Object.keys(r)]).forEach(k=>{ const v=mg3(B[k],l[k],r[k],path.concat(k),conf); if(v!==undefined) out[k]=v; });
+    return out; }
+  if (mgIdArr(l)&&mgIdArr(r)&&(b==null||mgIdArr(b))){
+    const M=a=>new Map((a||[]).map(x=>[String(x.id),x])), B=M(b), L=M(l), R=M(r), out=[];
+    [...new Set([...R.keys(),...L.keys()])].forEach(id=>{ const p=path.concat('#'+id);
+      let v;
+      if (L.has(id)&&R.has(id)) v=mg3(B.get(id),L.get(id),R.get(id),p,conf);
+      else if (B.has(id)){ const kept=L.has(id)?L.get(id):R.get(id);
+        if (mgEq(kept,B.get(id))) return;                       // eliminato da una parte, intatto dall'altra
+        conf.push({path:p,b:B.get(id),l:L.get(id),r:R.get(id)}); v=mgClone(R.get(id)); }
+      else v=mgClone(L.has(id)?L.get(id):R.get(id));            // aggiunto da una parte sola
+      if (v!==undefined) out.push(v); });
+    return out;
+  }
+  conf.push({path,b,l,r}); return mgClone(r);                    // provvisorio: si sceglie dopo
+}
+function mgDoc(b,l,r,ev){
+  const conf=[];
+  if (!ev) return {val:mg3(b,l,r,[],conf),conf};
+  const G=['players','matches','gen'], pick=x=>({players:x.players,matches:x.matches,gen:x.gen});
+  const strip=x=>{ const o=Object.assign({},x); G.forEach(k=>delete o[k]); return o; };
+  const ids=x=>new Set((x.matches||[]).map(m=>String(m.id))), bI=ids(b);
+  const side=x=>{ const I=ids(x); return { struct:[...bI].some(i=>!I.has(i))||!mgEq(b.players,x.players), add:[...I].some(i=>!bI.has(i)), touch:!mgEq(pick(b),pick(x)) }; };
+  const sl=side(l), sr=side(r), val=mg3(strip(b),strip(l),strip(r),[],conf);
+  if (((sl.struct&&sr.touch)||(sr.struct&&sl.touch)||(sl.add&&sr.add)) && !mgEq(pick(l),pick(r))){
+    conf.push({path:['@partite'],b:pick(b),l:pick(l),r:pick(r)}); Object.assign(val,mgClone(pick(r)));
+  } else {
+    const gc=[], g=mg3(pick(b),pick(l),pick(r),[],gc); Object.assign(val,g);
+    // un conflitto su una partita si sceglie per partita intera
+    const seen=new Set();
+    gc.forEach(c=>{ if (c.path[0]==='matches'&&c.path[1]){ const p=c.path.slice(0,2), key=p.join('/'); if(seen.has(key)) return; seen.add(key);
+        const f=x=>(x.matches||[]).find(m=>'#'+m.id===p[1]); conf.push({path:p,b:f(b),l:f(l),r:f(r)}); }
+      else conf.push(c); });
+  }
+  return {val,conf};
+}
+function mgSet(o,path,v){
+  if (path[0]==='@partite'){ ['players','matches','gen'].forEach(k=>{ if(v&&v[k]!==undefined) o[k]=mgClone(v[k]); else delete o[k]; }); return; }
+  const [p,...rest]=path;
+  if (p[0]==='#'){ const i=o.findIndex(x=>'#'+x.id===p);
+    if (!rest.length){ if(v===undefined){ if(i>=0) o.splice(i,1); } else if(i>=0) o[i]=mgClone(v); else o.push(mgClone(v)); return; }
+    if (i>=0) mgSet(o[i],rest,v); return; }
+  if (!rest.length){ if(v===undefined) delete o[p]; else o[p]=mgClone(v); return; }
+  if (o[p]==null) o[p]=rest[0][0]==='#'?[]:{};
+  mgSet(o[p],rest,v);
+}
+/* legge la versione dell'archivio e prova a unire. status: merged | ask | nobase | error */
+async function cloudMergeTry(k){
+  const o=ckObj(k), base=BASE()[k]; if (!o) return {status:'error'};
+  const d=await gsGet({ action:'dbGet', keys:k }), r=d.items&&d.items[k];
+  if (!r||!r.data||r.del) return {status:'error'};
+  const by=r.by||(CL_LIST[k]&&CL_LIST[k].by)||'un collega';
+  if (!base) return {status:'nobase',r,by};
+  const ev=k.startsWith('ev:'), Rm=mgClone(mgNorm(k,r.data)), {val,conf}=mgDoc(base,mgClone(mgNorm(k,o)),Rm,ev);
+  if (!conf.length){ mgFinish(k,r,val,Rm); return {status:'merged',by}; }
+  CLA.mergeP[k]={k,r,Rm,by,conf}; CLA.clash[k]=Object.assign({k},CL_LIST[k]||{},{ver:r.ver,by});
+  return {status:'ask',by,n:conf.length};
+}
+function mgFinish(k,r,val,Rm){
+  const [t,id]=k.split(':');
+  if (t==='ev'){ const ev=Object.assign(mgClone(val), id===S.id?{tab:S.tab,sub:S.sub,timer:S.timer}:{}, {logo:null,roles:null});
+    DB.events[id]=ev; if (id===S.id) S=hydrate(ev); }
+  else CH()[id]=mgClone(val);
+  CL()[k]={ ver:r.ver, sig:strSig(canon(Rm)) }; BASE()[k]=mgClone(Rm);
+  delete CLA.clash[k]; delete CLA.mergeP[k];
+  save(); render(); cloudAutoSoon();
+}
+/* in automatico (sincronizzazione e salvataggio): unisce e avvisa; se serve una scelta, avvisa con "Scegli" */
+async function cloudAutoMerge(k,ver){
+  if (CLA.merging[k] || (ver && CLA.mergeP[k] && CLA.mergeP[k].r.ver===ver)) return;
+  CLA.merging[k]=1;
+  try{
+    const nm=ckName(k), here=k==='ev:'+S.id, res=await cloudMergeTry(k);
+    if (res.status==='merged') notice('🔀',`Unite le tue modifiche con quelle di <b>${esc(res.by)}</b>${here?'':` in “${esc(nm)}”`}.`,'ok',false);
+    else if (res.status==='ask') notice('⚠️',`<b>${esc(res.by)}</b> e tu avete cambiato le stesse cose in “${esc(nm)}”.<small>Scegli tu su ${res.n===1?'un punto':res.n+' punti'}: tutto il resto lo unisco da solo appena hai scelto. Fino ad allora qui non si salva più da solo.</small>`,'warn',true,[['Scegli',`cloudConflict(CLA.clash['${k}'])`]]);
+    else if (res.status==='nobase'){ CLA.clash[k]=Object.assign({k},CL_LIST[k]||{},{ver:res.r.ver,by:res.by});
+      notice('⚠️',`<b>${esc(res.by)}</b> ha modificato “${esc(nm)}” mentre lo modificavi anche tu.<small>Scegli quale versione tenere: finché non scegli, qui non si salva più da solo.</small>`,'warn',true,[['Scegli',`cloudConflict(CLA.clash['${k}'])`]]); }
+  }catch(e){}
+  finally{ delete CLA.merging[k]; }
+}
+/* descrizione dei punti da scegliere */
+const MG_EV={ nome:'Nome', data:'Data', ora:'Ora di inizio', durata:'Durata', luogo:'Luogo', tipo:'Formula', genere:'Genere', livDa:'Livello da', livA:'Livello a', max:'Giocatori', campi:'Campi',
+  costo:'Costo', prezzoTxt:'Prezzo nei messaggi', premio:'Premi', link:'Link iscrizioni', contatto:'Contatto', note:'Note', scoring:'Punteggio', matchMin:'Durata partita', cambioMin:'Cambio campo', turni:'Turni', finaleAG:'Fase finale' };
+function mgLabel(c,P){
+  const p=c.path, pl=(P.Rm.players||[]).concat((c.l&&c.l.players)||[]), nm=id=>(pl.find(x=>x.id===id)||{}).name||'?';
+  if (p[0]==='@partite') return '🎾 Partite generate (giocatori, partite e risultati)';
+  if (p[0]==='matches'){ const m=c.r||c.l||c.b||{}; return `🎾 Partita · turno ${(m.turno||0)+1}, campo ${m.court||'?'}: ${(m.a||[]).map(nm).join(' / ')} contro ${(m.b||[]).map(nm).join(' / ')}`; }
+  if (p[0]==='event') return '📋 Lancio · '+(MG_EV[p[1]]||p.slice(1).join(' › '));
+  if (p[0]==='final') return '🎨 Grafica finale · '+p.slice(1).join(' › ');
+  if (p[0]==='owner') return '✋ Chi gestisce l’evento';
+  return (P.k.startsWith('ch:')?'🏆 Campionato · ':'')+p.map(x=>String(x).replace(/^#/,'')).join(' › ');
+}
+function mgVal(c,v){
+  if (v===undefined) return c.path[0]==='matches'?'eliminata':'(vuoto)';
+  if (c.path[0]==='@partite'){ const ms=v.matches||[]; return ms.length?`${ms.length} partite, ${ms.filter(m=>m.done).length} risultati`:'nessuna partita'; }
+  if (c.path[0]==='matches'){ if(!v.done) return 'senza risultato';
+    const s=(v.sa!==''&&v.sa!=null)?`${v.sa} – ${v.sb}`:(v.sets||[]).filter(x=>x[0]!==''&&x[1]!=='').map(x=>x[0]+'-'+x[1]).join(' '); return s||'giocata'; }
+  if (c.path[0]==='owner') return v&&v.by?v.by:'nessuno';
+  const s=typeof v==='object'?canon(v):String(v); return s.length>70?s.slice(0,70)+'…':(s||'(vuoto)');
+}
+function mergeDialog(k){
+  const P=CLA.mergeP[k]; if(!P) return; CLA.mergeSel={}; CLA.mergeDlg=k;
+  modal(`<h2>🔀 Le stesse cose modificate due volte</h2>
+   <p>Ho unito da solo le modifiche diverse tue e di <b>${esc(P.by)}</b> su “${esc(ckName(k))}”. Su ${P.conf.length===1?'questo punto':'questi punti'} avete cambiato la stessa cosa: scegli quale tenere.</p>
+   <div class="row"><button class="btn ghost sm" onclick="mergeAll('l')">📱 Tutte le mie</button><button class="btn ghost sm" onclick="mergeAll('r')">☁️ Tutte quelle di ${esc(P.by)}</button></div>
+   ${P.conf.map((c,i)=>`<div class="mgc"><b>${esc(mgLabel(c,P))}</b><div class="row">
+     <button class="btn ghost sm" id="mg${i}l" onclick="mergePick(${i},'l')">📱 La mia: ${esc(mgVal(c,c.l))}</button>
+     <button class="btn ghost sm" id="mg${i}r" onclick="mergePick(${i},'r')">☁️ Di ${esc(P.by)}: ${esc(mgVal(c,c.r))}</button></div></div>`).join('')}
+   <div class="row" style="margin-top:10px"><button class="btn" id="mgGo" onclick="mergeApply('${k}')" disabled>✅ Applica</button></div>
+   <p class="hint">Se chiudi senza scegliere, l’evento resta da sistemare: lo ritrovi toccando ☁️.</p>`);
+}
+function mergePick(i,w){
+  const P=CLA.mergeP[CLA.mergeDlg]; if(!P||!P.conf[i]) return;
+  CLA.mergeSel[P.conf[i].path.join('/')]=w;
+  ['l','r'].forEach(x=>{ const b=$('#mg'+i+x); if(b) b.classList.toggle('on',x===w); });
+  const go=$('#mgGo'); if(go) go.disabled=P.conf.some(c=>!CLA.mergeSel[c.path.join('/')]);
+}
+function mergeAll(w){ const n=document.querySelectorAll('.mgc').length; for(let i=0;i<n;i++) mergePick(i,w); }
+function mergeApply(k){
+  const P=CLA.mergeP[k], o=ckObj(k), base=BASE()[k]; if(!P||!o||!base) return closeModal();
+  // ricalcolo con la versione locale di adesso (se nel frattempo è cambiato qualcosa)
+  const {val,conf}=mgDoc(base,mgClone(mgNorm(k,o)),P.Rm,k.startsWith('ev:'));
+  conf.forEach(c=>{ if (CLA.mergeSel[c.path.join('/')]==='l') mgSet(val,c.path,c.l); });
+  closeModal(); mgFinish(k,P.r,val,P.Rm); toast('🔀 Modifiche unite');
+  if (CL_REST.length){ const r=CL_REST.shift(); cloudConflict(r,CL_REST); }
 }
 const fmtAt = at => { const d=new Date(at); return isNaN(d)?'':d.toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}); };
 const ckName = (k,R) => { const o=ckObj(k), m=(R&&R.meta)||{}; return k.startsWith('ev:') ? ((o?o.event.nome:m.name)||'Evento senza nome') : ((o?o.nome:m.name)||'Campionato'); };
@@ -2498,6 +2656,7 @@ async function cloudSaveCurrent(){
   if (S.blank) return toast('Prima apri o crea un evento');
   if (cloudBusyF || !needName()) return;
   if (isStaff()&&ckLocal('ev:'+S.id)==='new') return toast('Come Staff non puoi aggiungere eventi all’archivio: lo fa un organizzatore.');
+  if (CLA.checking) return toast('Sto controllando l’archivio: un attimo…');
   save();
   const keys=['ev:'+S.id], C=champOf(S);
   if (C && ckLocal('ch:'+C.id)!=='synced') keys.push('ch:'+C.id);
@@ -2515,7 +2674,7 @@ async function cloudSaveCurrent(){
    (non per lo Staff, che non crea eventi). Salvataggio e ricezione automatici sono sempre attivi.
    Senza connessione le modifiche restano qui e partono appena la rete torna. Un evento in conflitto
    non si salva più da solo finché non si sceglie quale versione tenere. */
-var CLA={ t:null, busy:false, again:false, err:'', clash:{}, news:0 };
+var CLA={ t:null, busy:false, again:false, err:'', clash:{}, news:0, checked:{}, checking:false, lastOk:0, hiddenAt:0, merging:{}, mergeP:{}, mergeSel:{} };
 const cloudAutoOn = () => gsReady();
 function cloudAutoSoon(){ if(!CLA||!cloudAutoOn()) return; clearTimeout(CLA.t); CLA.t=setTimeout(cloudAuto,4000); }
 function cloudAutoKeys(){
@@ -2525,7 +2684,8 @@ function cloudAutoKeys(){
     allEvents().forEach(s=>{ const k='ev:'+s.id; if (!s.blank && (s.event.nome||'').trim() && ckLocal(k)==='new' && ok(k)) add.push(k); });
     Object.values(CH()).forEach(c=>{ const k='ch:'+c.id; if ((c.nome||'').trim() && ckLocal(k)==='new' && ok(k)) add.push(k); });
   }
-  return add.concat(Object.keys(CL()).filter(k=>/^(ev|ch):/.test(k) && !CLA.clash[k] && !(CL_LIST[k]&&CL_LIST[k].del) && !(CLA.denied&&CLA.denied[k]) && !(k.startsWith('ev:')&&cloudRO(ckObj(k))) && ckLocal(k)==='ahead'));
+  const wait = k => k==='ev:'+(S&&S.id) && !evChecked();
+  return add.concat(Object.keys(CL()).filter(k=>!wait(k) && /^(ev|ch):/.test(k) && !CLA.clash[k] && !(CL_LIST[k]&&CL_LIST[k].del) && !(CLA.denied&&CLA.denied[k]) && !(k.startsWith('ev:')&&cloudRO(ckObj(k))) && ckLocal(k)==='ahead'));
 }
 async function cloudAuto(){
   if (!cloudAutoOn()||!cloudName()) return;
@@ -2537,9 +2697,10 @@ async function cloudAuto(){
   try{
     const before=Object.keys(CLA.clash).length, clash=await cloudPut(cloudItems(keys));
     CLA.err='';
-    if (clash.length&&Object.keys(CLA.clash).length>before) toast('⚠️ “'+ckName(clash[0].k,clash[0])+'” è stato modificato anche da '+(clash[0].by||'un altro')+': tocca ☁️ per scegliere');
+    CLA.toMerge=clash.map(c=>[c.k,c.ver]);
   }catch(err){ CLA.err=navigator.onLine===false?'nessuna connessione':'errore di collegamento'; }
   CLA.busy=false; updCloudBtn();
+  for (const [k,v] of (CLA.toMerge||[])) await cloudAutoMerge(k,v); CLA.toMerge=[];
   if ($('#cloudList')&&!CLA.err) openCloud();
   if (CLA.again){ CLA.again=false; cloudAutoSoon(); }
 }
@@ -2547,8 +2708,40 @@ setInterval(()=>{ if(CLA.err) cloudAuto(); },30000);
 window.addEventListener('online',()=>{ if(CLA.err) cloudAuto(); });
 /* novità dall'archivio: vedi cloudSync */
 const cloudPeek = () => cloudSync();
-setTimeout(()=>cloudSync(),1500);
-document.addEventListener('visibilitychange',()=>{ if(!document.hidden) cloudPeek(); else if(cloudAutoKeys().length) cloudAuto(); });
+setTimeout(()=>{ if(!CLA.checking) cloudSync(); },1500);
+document.addEventListener('visibilitychange',()=>{
+  if (document.hidden){ CLA.hiddenAt=Date.now(); if(cloudAutoKeys().length) cloudAuto(); return; }
+  if (CLA.hiddenAt && Date.now()-CLA.hiddenAt>EV_AWAY) evCheck(true); else cloudPeek();
+});
+/* ---- controllo all'apertura ----
+   Prima di poter modificare un evento condiviso (all'avvio, quando lo apri, quando torni dopo un po')
+   il tool controlla l'archivio con un velo sull'evento: se un collega l'ha cambiato, prende la sua versione.
+   Fino ad allora l'evento non si salva da solo. Senza risposta entro EV_WAIT sblocca e avvisa. */
+const EV_WAIT=8000, EV_AWAY=2*60*1000;
+const evChecked = () => !isShared(S) || !!CLA.checked[S.id];
+function evVeil(on){
+  let v=$('#evveil');
+  if (!on){ if(v) v.remove(); return; }
+  if (!v){ v=document.createElement('div'); v.id='evveil'; document.body.appendChild(v); }
+  v.innerHTML='<div class="vb"><span class="spin"></span><span>🔄 Controllo l’archivio…<br><small style="font-weight:400;color:var(--muted)">un attimo, così vedi le ultime modifiche</small></span></div>';
+  if (document.activeElement&&document.activeElement.blur) document.activeElement.blur();
+}
+async function evCheck(force){
+  if (!gsReady()||gateLocked()||S.blank||!isShared(S)) return;
+  const id=S.id; if (CLA.checking||(!force&&CLA.checked[id])) return;
+  delete CLA.checked[id]; CLA.checking=true; evVeil(true); topH();
+  const t0=Date.now(), sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  try{
+    while ((CLA.syncing||CLA.busy||cloudBusyF)&&Date.now()-t0<EV_WAIT) await sleep(200);
+    const left=EV_WAIT-(Date.now()-t0);
+    if (left>0) await Promise.race([cloudSync(true,true), sleep(left)]);
+  }catch(e){}
+  CLA.checking=false; evVeil(false);
+  if (S.id!==id) return;
+  CLA.checked[id]=Date.now();
+  if (CLA.lastOk<t0) notice('📡','<b>Non sono riuscito a controllare l’archivio.</b><small>Potresti non vedere le ultime modifiche dei colleghi: riprovo da solo tra poco.</small>','warn',false);
+  updCloudBtn(); cloudAutoSoon();
+}
 /* ---- chi gestisce l'evento ----
    Chi gestisce la serata "prende in gestione" l'evento (S.owner = {by, dev, at}, salvato nell'archivio come il resto).
    Sugli altri dispositivi l'evento è in sola lettura e si aggiorna da solo ogni 20 secondi: una diretta. */
@@ -2561,7 +2754,7 @@ function cloudRO(s){ s=s||S; const o=ownerOf(s); return isShared(s) && !!o && !i
 /* Staff (anche sugli eventi solo locali): non crea e non modifica gli eventi.
    Può: mandare i messaggi WhatsApp, gestire gli iscritti (anche dal modulo Google), inserire i risultati, la grafica finale.
    staffLock() = scheda in sola lettura (Lancio, Campionato); in Partecipanti è bloccata solo la generazione delle partite. */
-const STAFF_OK=/^(relSend|relNext|importForm|renameOnly|cycleRole)\b/;
+const STAFF_OK=/^(relSend|relNext|importForm|renameOnly|cycleRole|mergePick|mergeAll|mergeApply|cloudResolve|cloudConflict)\b/;
 const STAFF_NO=/^(generate|newEvent|duplicateEvent|openNew|newChamp|deleteChamp|createForm|importJSON)\b/;
 function staffLock(){ return isStaff() && (S.tab==='lancio'||S.tab==='campionato'); }
 function staffPart(){ return isStaff() && S.tab==='gioco' && S.sub==='partecipanti'; }
@@ -2648,19 +2841,22 @@ async function cloudSync(manual, now){
   CLA.syncing=true;
   try{
     let d; try{ d=await gsGet({ action:'dbList' }); }catch(e){ if(/Chiave non valida/.test(e.message)) accessLost(); return; }
-    delete CLA.noticed.lost;
+    delete CLA.noticed.lost; CLA.lastOk=Date.now();
     CL_LIST={}; d.items.forEach(x=>CL_LIST[x.k]=x);
     CLA.live=nowHMS();
-    const cur='ev:'+S.id, skip=CSKIP(), down=[];
+    const cur='ev:'+S.id, skip=CSKIP(), down=[], mgKeys=[];
     // gestito da un altro dispositivo secondo l'archivio: qui non si può salvare, quindi l'archivio vince
     const otherOwned = R => !!(R.meta&&R.meta.ownerDev&&R.meta.ownerDev!==cloudDev());
     Object.keys(CL_LIST).forEach(k=>{
       if (k==='common:main'||k===cur||skip[k]) return;
       const R=CL_LIST[k], st=ckState(k,R);
       if (st==='behind'||st==='remote'||(st==='clash'&&otherOwned(R))) down.push(k);
-      else if (st==='clash') CLA.clash[k]=Object.assign({k},R);
+      else if (st==='clash'){ CLA.clash[k]=Object.assign({k},R); mgKeys.push([k,R.ver]); }
     });
+    Object.keys(BASE()).forEach(k=>{ if(!CL()[k]) delete BASE()[k]; });
+    Object.keys(CL()).forEach(k=>{ if (/^(ev|ch):/.test(k) && !BASE()[k] && ckLocal(k)==='synced') BASE()[k]=mgClone(mgNorm(k,ckObj(k))); });   // prima versione comune
     if (down.length){ try{ await cloudFetch(cloudDownKeys(down)); }catch(e){ down.length=0; } }
+    for (const [k,v] of mgKeys) if (CLA.noticed[k]!==v){ CLA.noticed[k]=v; await cloudAutoMerge(k,v); }
     const gone=cloudGoneSync();
     const R=CL_LIST[cur], curDone = gone.cur || (R&&!R.del ? await cloudFollowCur(R, otherOwned(R), now) : false);
     if (down.length&&!curDone){ const n=down.filter(k=>k.startsWith('ev:')).length; if(n) toast(`📥 ${n} event${n===1?'o aggiornato':'i aggiornati'} dall’archivio`); }
@@ -2677,8 +2873,7 @@ async function cloudFollowCur(R, otherOwned, now){
   const st=ckState(k,R); if (st==='synced') return false;
   const ro=cloudRO(), takeover=otherOwned&&(ownerOf(S)||{}).dev!==R.meta.ownerDev, by=R.by||'un collega';
   if (st==='clash'&&!ro&&!takeover){
-    if (CLA.noticed[k]!==R.ver){ CLA.noticed[k]=R.ver; CLA.clash[k]=Object.assign({k},R);
-      notice('⚠️',`<b>${esc(by)}</b> ha modificato questo evento mentre lo modificavi anche tu.<small>Scegli quale versione tenere: finché non scegli, qui non si salva più da solo.</small>`,'warn',true,[['Scegli',`cloudConflict(CLA.clash['${k}'])`]]); }
+    if (CLA.noticed[k]!==R.ver){ CLA.noticed[k]=R.ver; await cloudAutoMerge(k,R.ver); }
     return true;
   }
   if (!(ro||takeover||st==='behind')) return false;
@@ -2835,8 +3030,17 @@ document.addEventListener('click',ev=>{
 function setCloudAuto(on){ gsConf().auto=!!on; gsSave(); if(on) cloudAuto(); updCloudBtn(); renderCloud(); }
 /* conflitto: modificato sia qui sia sul cloud */
 let CL_REST=[];
-function cloudConflict(r,rest){
+async function cloudConflict(r,rest){
   CL_REST=rest||[];
+  if (!r) return;
+  closeNotice();
+  modal(`<h2>🔀 Unisco le modifiche…</h2><p class="hint">Confronto la tua versione con quella dell’archivio.</p>`);
+  let res; try{ res=await cloudMergeTry(r.k); }catch(e){ res={status:'error'}; }
+  if (res.status==='merged'){ closeModal(); toast('🔀 Modifiche unite con quelle di '+res.by); if(CL_REST.length){ const n=CL_REST.shift(); cloudConflict(n,CL_REST); } return; }
+  if (res.status==='ask') return mergeDialog(r.k);
+  cloudConflictOld(r);
+}
+function cloudConflictOld(r){
   modal(`<h2>⚠️ Due versioni diverse</h2>
    <p><b>${esc(ckName(r.k,r))}</b> è stato salvato nell’archivio${r.by?` da <b>${esc(r.by)}</b>`:''}${r.at?` (${esc(fmtAt(r.at))})`:''}, ma anche su questo dispositivo ci sono modifiche non salvate.</p>
    <p>Quale versione tengo?</p>
@@ -3480,6 +3684,7 @@ function switchEvent(id){
   save(); S=hydrate(DB.events[id]); save();
   openT.clear(); closeModal(); render(); applyLogo(); window.scrollTo(0,0);
   toast('Aperto: '+(S.event.nome||'evento'));
+  evCheck(true);
 }
 function openNew(d){ save(); S=hydrate(d); save(); openT.clear(); closeModal(); render(); window.scrollTo(0,0); }
 /* nuovo evento: riparte dalle impostazioni di quello aperto, senza iscritti né risultati */
@@ -3575,6 +3780,7 @@ dropBlanks();
 normLevel(); applyAuto(); save();
 render();
 gateRender();
+evCheck();
 </script>
 </body>
 </html>
